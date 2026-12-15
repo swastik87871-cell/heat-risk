@@ -32,6 +32,8 @@ Type a town (or use your location). For each of the next 7 days you get:
 | **Compared with normal** | IMD's own departure-from-normal rule: is this heat unusual for *this* place? |
 | **Hourly colour strip** | See the whole day at a glance |
 | Advice, heatstroke warning signs, who is most at risk | What to actually do, and **108 / 112** for emergencies |
+| **English / हिंदी** switch, works on phones | The people most at risk often don't read English |
+| Pick-a-place list when names repeat | "Aurangabad" exists in two states. The app lets you choose instead of guessing |
 
 There is also a command-line version for developers:
 
@@ -81,7 +83,7 @@ What this shows, honestly:
 - **"IMD-rule day" is not an IMD declaration.** IMD declares a heat wave only when at least 2 stations in a meteorological sub-division meet the criteria on 2 consecutive days. This tool checks the criteria for one grid point on one day.
 - **Coastal rule not implemented.** IMD has a separate threshold for coastal stations (Tmax ≥ 37°C). Hills are approximated as "elevation ≥ 1000 m".
 - **No warm-night rule.** IMD also flags warm nights, which need a minimum-temperature normal. The app only notes when the night stays ≥ 30°C.
-- **English only for now.** The people most at risk often don't read English. Hindi and other languages are the most important next step.
+- **English and Hindi only.** Many people at risk read Bengali, Telugu, Marathi, Tamil and other languages. The Hindi text was written by an AI and has not yet been checked by a native speaker.
 - **Not tested with real users yet.** The next honest step is to show it to 5-10 outdoor workers or their employers and see if they understand and use it.
 
 ## Install (developers)
