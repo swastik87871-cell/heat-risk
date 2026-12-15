@@ -28,3 +28,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid #1a73e8; outline-
 .info dt { margin-top: 8px; } .info dd { margin: 4px 0 0 0; }
 footer { color: var(--muted); font-size: .85rem; padding-bottom: 32px; margin-top: 24px; border-top: 1px solid #eadfd4; }
 a { color: #b23c17; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+button.small { padding: 6px 12px; font-size: .95rem; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+@media (max-width: 520px) {
+  h1 { font-size: 1.5rem; }
+  .days { grid-template-columns: repeat(2, 1fr); }
+  .strip { grid-template-columns: repeat(12, 1fr); }
+  .row button { flex: 1 1 auto; }
+}

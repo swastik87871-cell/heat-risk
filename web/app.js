@@ -1,36 +1,121 @@
 const E = window.HeatEngine;
 const $ = s => document.querySelector(s);
 
-const ADVICE = [
-  "Normal conditions. Usual care.",
-  "Tiredness is possible with long exposure. Drink water regularly.",
-  "Heat exhaustion is possible with long exposure or hard work. Take shade breaks and drink water every 15-20 minutes, even if not thirsty.",
-  "Heat cramps and exhaustion are likely, heatstroke is possible. Avoid hard outdoor work in the red hours. Stay out of direct sun around 12-3 pm.",
-  "Heatstroke is likely with exposure. Stay in the coolest place you can. Check on elderly neighbours, children and sick people twice a day.",
-];
+// All user-facing text, in English and Hindi. Keys used in index.html via data-t="key".
+const T = {
+  en: {
+    title: "Heat Risk India",
+    sub: "A 7-day heat-stress outlook for any town in India, with the hours when outdoor work is safer. It counts humidity, not just temperature.",
+    placeLabel: "Town or city", placeholder: "e.g. Nagpur, Banda, Chennai", check: "Check", locate: "Use my location",
+    levels: ["Low", "Caution", "High", "Danger", "Extreme"],
+    advice: [
+      "Normal conditions. Usual care.",
+      "Tiredness is possible with long exposure. Drink water regularly.",
+      "Heat exhaustion is possible with long exposure or hard work. Take shade breaks and drink water every 15-20 minutes, even if not thirsty.",
+      "Heat cramps and exhaustion are likely, heatstroke is possible. Avoid hard outdoor work in the red hours. Stay out of direct sun around 12-3 pm.",
+      "Heatstroke is likely with exposure. Stay in the coolest place you can. Check on elderly neighbours, children and sick people twice a day.",
+    ],
+    hw: { "Heat wave": "Heat wave (IMD rule)", "Severe heat wave": "Severe heat wave (IMD rule)" },
+    legendH: "What the levels mean",
+    signsH: "Warning signs of heatstroke",
+    signs: "Confusion or slurred speech, very hot skin, no sweating, fainting, seizures. <strong>This is an emergency: call 108 or 112.</strong> Move the person to shade, loosen clothes, pour cool water on the skin and fan them while you wait.",
+    riskH: "Who is most at risk",
+    risk: "Outdoor workers (construction, farm, delivery, street vendors), people over 65, babies and young children, pregnant women, people with heart, kidney or lung disease, and anyone without a fan or cool room at night.",
+    footer: 'Forecast data: <a href="https://open-meteo.com/">Open-Meteo</a>. Rules: US National Weather Service heat index, Stull (2011) wet-bulb formula, IMD heat-wave criteria. Guidance only, <strong>not an official IMD warning</strong>: check <a href="https://mausam.imd.gov.in/">mausam.imd.gov.in</a> for official alerts. <a href="https://github.com/swastik87871-cell/heat-risk">Source code</a>.',
+    loading: "Loading forecast...", loadingNormals: "Loading the normal temperatures for this place (first time only)...",
+    noNormals: "Could not load normal temperatures, so only IMD's 45°C / 47°C rule is used.",
+    notFound: n => `Could not find "${n}" in India. Try the district name.`,
+    pick: "Several places match. Pick one:",
+    dangerHours: n => n ? `${n} h at Danger+` : "no Danger hours",
+    safer: "Safer hours outdoors (05-21h, below Danger)", none: "none in daytime",
+    hoursDanger: "Hours at Danger or worse", air: "Air temperature", max: "max", min: "min",
+    hotNight: " (hot night: the body gets little chance to recover)",
+    vsNormal: "Compared with normal for this date", felt: "Feels like (heat index)", upTo: "up to",
+    wet: "Wet-bulb temperature", wetNote: "(sweat stops cooling you well as this nears 31°C)",
+    strip: "Each box is one hour (local time). Hover or long-press for details.",
+    yourLoc: "Your location", noGeo: "Location is not available in this browser.", finding: "Finding your location...",
+    geoDenied: "Location permission was denied. Type a town name instead.",
+    netErr: "Could not reach the weather service. Check your internet and try again.",
+    locale: "en-IN", langBtn: "हिंदी",
+  },
+  hi: {
+    title: "हीट रिस्क इंडिया",
+    sub: "भारत के किसी भी शहर या कस्बे के लिए अगले 7 दिन का गर्मी-खतरा अनुमान, और वे घंटे जब बाहर काम करना कम खतरनाक है। इसमें सिर्फ तापमान नहीं, नमी (ह्यूमिडिटी) भी गिनी जाती है।",
+    placeLabel: "शहर या कस्बा", placeholder: "जैसे Nagpur, Banda, Chennai", check: "देखें", locate: "मेरी लोकेशन",
+    levels: ["कम", "सावधान", "ज़्यादा", "खतरा", "अत्यधिक खतरा"],
+    advice: [
+      "सामान्य हालात। आम सावधानी रखें।",
+      "देर तक धूप-गर्मी में रहने से थकान हो सकती है। पानी पीते रहें।",
+      "देर तक गर्मी में रहने या भारी काम से लू लग सकती है। छाँव में आराम करें और हर 15-20 मिनट में पानी पिएँ, प्यास न लगे तब भी।",
+      "ऐंठन और लू लगना आम है, हीटस्ट्रोक हो सकता है। लाल घंटों में भारी बाहरी काम न करें। दोपहर 12 से 3 बजे सीधी धूप से बचें।",
+      "गर्मी में रहने पर हीटस्ट्रोक की पूरी आशंका है। सबसे ठंडी जगह पर रहें। बुज़ुर्गों, बच्चों और बीमार लोगों का दिन में दो बार हाल पूछें।",
+    ],
+    hw: { "Heat wave": "लू (IMD नियम)", "Severe heat wave": "भीषण लू (IMD नियम)" },
+    legendH: "स्तरों का मतलब",
+    signsH: "हीटस्ट्रोक के लक्षण",
+    signs: "भ्रम या लड़खड़ाती बोली, बहुत गर्म त्वचा, पसीना न आना, बेहोशी, दौरे। <strong>यह इमरजेंसी है: 108 या 112 पर कॉल करें।</strong> इंतज़ार करते समय व्यक्ति को छाँव में ले जाएँ, कपड़े ढीले करें, त्वचा पर ठंडा पानी डालें और हवा करें।",
+    riskH: "सबसे ज़्यादा खतरा किसे है",
+    risk: "बाहर काम करने वाले (मज़दूर, किसान, डिलीवरी, रेहड़ी-पटरी वाले), 65 साल से ज़्यादा उम्र के लोग, छोटे बच्चे, गर्भवती महिलाएँ, दिल, किडनी या फेफड़ों के मरीज़, और जिनके पास रात में पंखा या ठंडा कमरा नहीं है।",
+    footer: 'मौसम डेटा: <a href="https://open-meteo.com/">Open-Meteo</a>। नियम: अमेरिकी मौसम सेवा का हीट इंडेक्स, Stull (2011) वेट-बल्ब फ़ॉर्मूला, IMD के लू के मानदंड। यह सिर्फ मार्गदर्शन है, <strong>IMD की आधिकारिक चेतावनी नहीं</strong>: आधिकारिक अलर्ट के लिए <a href="https://mausam.imd.gov.in/">mausam.imd.gov.in</a> देखें। <a href="https://github.com/swastik87871-cell/heat-risk">सोर्स कोड</a>।',
+    loading: "मौसम का अनुमान लोड हो रहा है...", loadingNormals: "इस जगह का सामान्य तापमान लोड हो रहा है (सिर्फ पहली बार)...",
+    noNormals: "सामान्य तापमान लोड नहीं हो सका, इसलिए सिर्फ IMD का 45°C / 47°C वाला नियम लगाया गया है।",
+    notFound: n => `भारत में "${n}" नहीं मिला। ज़िले का नाम अंग्रेज़ी में लिखकर देखें।`,
+    pick: "कई जगहें मिलीं। एक चुनें:",
+    dangerHours: n => n ? `${n} घंटे खतरा+` : "कोई खतरे वाला घंटा नहीं",
+    safer: "बाहर काम के लिए कम खतरनाक घंटे (सुबह 5 से रात 9, खतरे से नीचे)", none: "दिन में कोई नहीं",
+    hoursDanger: "खतरा या उससे ज़्यादा वाले घंटे", air: "हवा का तापमान", max: "अधिकतम", min: "न्यूनतम",
+    hotNight: " (गर्म रात: शरीर को आराम का मौका कम मिलता है)",
+    vsNormal: "इस तारीख के सामान्य तापमान से तुलना", felt: "महसूस होने वाला तापमान (हीट इंडेक्स)", upTo: "",
+    wet: "वेट-बल्ब तापमान", wetNote: "(31°C के पास पहुँचने पर पसीना ठीक से ठंडक नहीं देता)",
+    strip: "हर डिब्बा एक घंटा है (स्थानीय समय)। जानकारी के लिए उस पर उँगली रखें।",
+    yourLoc: "आपकी लोकेशन", noGeo: "इस ब्राउज़र में लोकेशन उपलब्ध नहीं है।", finding: "आपकी लोकेशन ढूँढ रहे हैं...",
+    geoDenied: "लोकेशन की अनुमति नहीं मिली। शहर का नाम लिखें।",
+    netErr: "मौसम सेवा से संपर्क नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें।",
+    locale: "hi-IN", langBtn: "English",
+  },
+};
 
-const legend = $("#legend");
-E.LEVELS.forEach((name, i) => {
-  legend.insertAdjacentHTML("beforeend", `<dt><span class="pill l${i}">${name}</span></dt><dd>${ADVICE[i]}</dd>`);
-});
+let lang = localStorage.getItem("lang") || ((navigator.language || "").startsWith("hi") ? "hi" : "en");
+let lastDays = null, lastPlace = null, selected = 0;
+const t = () => T[lang];
 
 const status = msg => { $("#status").textContent = msg; };
 const hh = h => String(h).padStart(2, "0") + ":00";
-const windows = ws => ws.length ? ws.map(([a, b]) => `${hh(a)}-${hh(b)}`).join(", ") : "none in daytime";
-const dayName = d => new Date(d + "T12:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+const windows = ws => ws.length ? ws.map(([a, b]) => `${hh(a)}-${hh(b)}`).join(", ") : t().none;
+const dayName = d => new Date(d + "T12:00").toLocaleDateString(t().locale, { weekday: "short", day: "numeric", month: "short" });
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.title = t().title;
+  document.querySelectorAll("[data-t]").forEach(el => { el.innerHTML = t()[el.dataset.t]; });
+  $("#place").placeholder = t().placeholder;
+  $("#lang").textContent = t().langBtn;
+  $("#legend").innerHTML = t().levels.map((name, i) =>
+    `<dt><span class="pill l${i}">${name}</span></dt><dd>${t().advice[i]}</dd>`).join("");
+  if (lastDays) render();
+}
+
+$("#lang").addEventListener("click", () => {
+  lang = lang === "en" ? "hi" : "en";
+  localStorage.setItem("lang", lang);
+  applyLang();
+});
 
 async function getJSON(url) {
-  const r = await fetch(url);
-  const j = await r.json();
+  let r;
+  try { r = await fetch(url); } catch (_) { throw new Error(t().netErr); }
+  const j = await r.json().catch(() => ({}));
   if (!r.ok || j.error) throw new Error(j.reason || `HTTP ${r.status}`);
   return j;
 }
 
 async function geocode(name) {
-  const j = await getJSON(`https://geocoding-api.open-meteo.com/v1/search?count=1&country_code=IN&name=${encodeURIComponent(name)}`);
-  if (!j.results || !j.results.length) throw new Error(`Could not find "${name}" in India.`);
-  const p = j.results[0];
-  return { label: [p.name, p.admin1].filter(Boolean).join(", "), lat: p.latitude, lon: p.longitude };
+  const j = await getJSON(`https://geocoding-api.open-meteo.com/v1/search?count=5&country_code=IN&name=${encodeURIComponent(name)}`);
+  if (!j.results || !j.results.length) throw new Error(t().notFound(name));
+  return j.results.map(p => ({
+    label: [p.name, p.admin2 && p.admin2 !== p.name ? p.admin2 : null, p.admin1].filter(Boolean).join(", "),
+    lat: p.latitude, lon: p.longitude,
+  }));
 }
 
 // Normal Tmax for IMD's departure rule, from ERA5 reanalysis 2011-2020 via Open-Meteo.
@@ -43,74 +128,98 @@ async function normalsFor(lat, lon) {
   if (!recs) {
     const j = await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}` +
       "&start_date=2011-01-01&end_date=2020-12-31&daily=temperature_2m_max&timezone=auto");
-    recs = Object.fromEntries(j.daily.time.map((t, i) => [t, j.daily.temperature_2m_max[i]]));
+    recs = Object.fromEntries(j.daily.time.map((d, i) => [d, j.daily.temperature_2m_max[i]]));
     try { localStorage.setItem(key, JSON.stringify(recs)); } catch (_) {}
   }
   return E.dailyNormals(recs);
 }
 
 async function show(place) {
-  status("Loading forecast...");
+  $("#choices").innerHTML = "";
+  status(t().loading);
   const j = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}` +
     "&hourly=temperature_2m,relative_humidity_2m&forecast_days=7&timezone=auto");
   const hilly = j.elevation >= 1000;  // rough stand-in for IMD's "hilly regions"
-  let normal = () => null, normalsNote = "";
+  let normal = () => null, note = "";
   try {
-    status("Loading the normal temperatures for this place (first time only)...");
+    status(t().loadingNormals);
     normal = await normalsFor(place.lat, place.lon);
-  } catch (err) {
-    normalsNote = "Could not load normal temperatures, so only IMD's absolute 45°C/47°C rule is used.";
+  } catch (_) {
+    note = "noNormals";
   }
   const h = j.hourly;
-  const days = [...E.groupByDay(h.time, h.temperature_2m, h.relative_humidity_2m)]
+  lastDays = [...E.groupByDay(h.time, h.temperature_2m, h.relative_humidity_2m)]
     .filter(([, v]) => v[0].length >= 20)  // skip a part-day at the edge of the forecast
     .map(([d, v]) => ({ date: d, raw: v, s: E.summarizeDay(...v, normal(d), hilly) }));
-
-  $("#where").textContent = place.label;
-  $("#days").innerHTML = days.map((d, i) => `
-    <button class="day l${d.s.level}" data-i="${i}" aria-label="${dayName(d.date)}: ${d.s.level_name}">
-      <span class="dn">${dayName(d.date)}</span>
-      <span class="lv">${d.s.level_name}</span>
-      <span class="tt">${d.s.tmax}° / ${d.s.tmin}°</span>
-      <span class="dh">${d.s.danger_hours ? `${d.s.danger_hours} h at Danger+` : "no Danger hours"}</span>
-      ${d.s.imd ? `<span class="imd">${d.s.imd}</span>` : ""}
-    </button>`).join("");
-  $("#days").onclick = e => { const b = e.target.closest(".day"); if (b) detail(days[+b.dataset.i]); };
-  $("#result").hidden = false;
-  detail(days[0]);
-  status(normalsNote);
+  lastPlace = place;
+  selected = 0;
+  render();
+  status(note ? t()[note] : "");
 }
 
-function detail(d) {
-  const s = d.s, [hours, temps, rhs] = d.raw;
-  document.querySelectorAll(".day").forEach(b => b.classList.toggle("sel", b.querySelector(".dn").textContent === dayName(d.date)));
+function render() {
+  $("#where").textContent = lastPlace.label === "__me" ? t().yourLoc : lastPlace.label;
+  $("#days").innerHTML = lastDays.map((d, i) => `
+    <button class="day l${d.s.level}${i === selected ? " sel" : ""}" data-i="${i}" aria-pressed="${i === selected}">
+      <span class="dn">${dayName(d.date)}</span>
+      <span class="lv">${t().levels[d.s.level]}</span>
+      <span class="tt">${d.s.tmax}° / ${d.s.tmin}°</span>
+      <span class="dh">${t().dangerHours(d.s.danger_hours)}</span>
+      ${d.s.imd ? `<span class="imd">${t().hw[d.s.imd]}</span>` : ""}
+    </button>`).join("");
+  $("#result").hidden = false;
+  detail();
+}
+
+$("#days").addEventListener("click", e => {
+  const b = e.target.closest(".day");
+  if (b) { selected = +b.dataset.i; render(); }
+});
+
+function detail() {
+  const d = lastDays[selected], s = d.s, L = t(), [hours, temps, rhs] = d.raw;
   $("#detail").innerHTML = `
-    <h3>${dayName(d.date)}: <span class="pill l${s.level}">${s.level_name}</span></h3>
-    <p class="advice">${ADVICE[s.level]}</p>
+    <h3>${dayName(d.date)}: <span class="pill l${s.level}">${L.levels[s.level]}</span></h3>
+    <p class="advice">${L.advice[s.level]}</p>
     <ul class="facts">
-      <li><b>Safer hours outdoors (05-21h, below Danger):</b> ${windows(s.safer_windows)}</li>
-      <li><b>Hours at Danger or worse:</b> ${s.danger_hours}</li>
-      <li><b>Air temperature:</b> max ${s.tmax}°C, min ${s.tmin}°C${s.tmin >= 30 ? " (hot night: the body gets little chance to recover)" : ""}</li>
-      ${s.departure != null ? `<li><b>Compared with normal for this date:</b> ${s.departure >= 0 ? "+" : ""}${s.departure}°C${s.imd ? ` (IMD rule: ${s.imd})` : ""}</li>` : ""}
-      <li><b>Feels like (heat index):</b> up to ${s.max_felt}°C</li>
-      <li><b>Wet-bulb temperature:</b> up to ${s.max_wet_bulb}°C (sweat stops cooling you well as this nears 31°C)</li>
+      <li><b>${L.safer}:</b> ${windows(s.safer_windows)}</li>
+      <li><b>${L.hoursDanger}:</b> ${s.danger_hours}</li>
+      <li><b>${L.air}:</b> ${L.max} ${s.tmax}°C, ${L.min} ${s.tmin}°C${s.tmin >= 30 ? L.hotNight : ""}</li>
+      ${s.departure != null ? `<li><b>${L.vsNormal}:</b> ${s.departure >= 0 ? "+" : ""}${s.departure}°C${s.imd ? ` (${L.hw[s.imd]})` : ""}</li>` : ""}
+      <li><b>${L.felt}:</b> ${L.upTo} ${s.max_felt}°C</li>
+      <li><b>${L.wet}:</b> ${L.upTo} ${s.max_wet_bulb}°C ${L.wetNote}</li>
     </ul>
-    <div class="strip" role="img" aria-label="Hourly risk levels">
-      ${hours.map((hr, i) => `<div class="cell l${s.hourly_levels[i]}" title="${hh(hr)} ${temps[i]}°C, ${rhs[i]}% RH: ${E.LEVELS[s.hourly_levels[i]]}"><span>${hr}</span></div>`).join("")}
+    <div class="strip" role="img" aria-label="${L.strip}">
+      ${hours.map((hr, i) => `<div class="cell l${s.hourly_levels[i]}" title="${hh(hr)} ${temps[i]}°C, ${rhs[i]}% RH: ${L.levels[s.hourly_levels[i]]}"><span>${hr}</span></div>`).join("")}
     </div>
-    <p class="note">Each box is one hour (local time). Hover or long-press for details.</p>`;
+    <p class="note">${L.strip}</p>`;
 }
 
 $("#search").addEventListener("submit", async e => {
   e.preventDefault();
-  try { await show(await geocode($("#place").value.trim())); } catch (err) { status(err.message); }
+  try {
+    const places = await geocode($("#place").value.trim());
+    if (places.length === 1) return await show(places[0]);
+    // Many Indian town names repeat across states (Aurangabad, Raigarh...): let the person choose.
+    status(t().pick);
+    const box = $("#choices");
+    box.innerHTML = "";
+    places.forEach(p => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ghost"; b.textContent = p.label;  // textContent: API text is not HTML
+      b.onclick = () => show(p).catch(err => status(err.message));
+      box.appendChild(b);
+    });
+  } catch (err) { status(err.message); }
 });
 
 $("#locate").addEventListener("click", () => {
-  if (!navigator.geolocation) return status("Location is not available in this browser.");
-  status("Finding your location...");
+  if (!navigator.geolocation) return status(t().noGeo);
+  status(t().finding);
   navigator.geolocation.getCurrentPosition(
-    p => show({ label: "Your location", lat: +p.coords.latitude.toFixed(3), lon: +p.coords.longitude.toFixed(3) })
+    p => show({ label: "__me", lat: +p.coords.latitude.toFixed(3), lon: +p.coords.longitude.toFixed(3) })
       .catch(err => status(err.message)),
-    () => status("Location permission was denied. Type a town name instead."));
+    () => status(t().geoDenied));
 });
+
+applyLang();

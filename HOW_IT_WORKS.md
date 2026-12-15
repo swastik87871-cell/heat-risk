@@ -124,8 +124,8 @@ Go through it function by function:
 ## 8. Step 4: the web app (`web/`)
 
 - `engine.js` is a line-by-line port of `core.py`. It works both in Node (for tests) and in the browser (as `window.HeatEngine`).
-- `app.js` does this:
-  1. Geocodes the town.
+- `app.js` keeps every piece of text in a table `T` with `en` and `hi` versions. Elements in `index.html` carry `data-t="key"`, and `applyLang()` fills them in. The choice is saved in `localStorage`. Then it does this:
+  1. Geocodes the town. If several places share the name, it shows buttons so the person can choose.
   2. Fetches the forecast.
   3. Gets the normals: from `localStorage` if cached, otherwise from the archive API.
   4. Summarises each day.
@@ -188,7 +188,7 @@ Benefits: free, no sign-up, works on a cheap phone browser, uses only public dat
 
 | Weakness | Fix |
 |---|---|
-| English only | Add Hindi, Bengali, Telugu and Tamil text. The rules don't change, only the strings |
+| Only English and Hindi (and the Hindi was written by AI, not yet checked by a native speaker) | Add Bengali, Telugu, Marathi and Tamil to the `T` table in `app.js`, and get each one checked by a native speaker |
 | No sun, wind or work-rate | Use WBGT (Wet Bulb Globe Temperature), the occupational standard. Needs solar radiation and wind, which Open-Meteo has, and a validated WBGT model (e.g. Liljegren) |
 | 10-year reanalysis normals | Use IMD's station normals where available |
 | No coastal rule, rough "hills" test | Add a coastline-distance check and use IMD's sub-division list |
@@ -234,7 +234,7 @@ No, and the app says so. It is guidance. IMD is the authority. Forecast grids mi
 
 ## 15. Exercises to make it truly yours
 
-1. Add a Hindi toggle for all the text in `app.js` (the advice and the labels).
+1. Read every Hindi string in `app.js` aloud. Fix anything that sounds unnatural, then add one more language you know.
 2. Add IMD's warm-night rule using a Tmin normal (copy `daily_normals`).
 3. Add a "work-rate" option (light / heavy) that lowers the safer-hours threshold for heavy work.
 4. Add 3 more validation cities, including a hill town (Shimla) and a coastal one (Mumbai). Does the "hilly" approximation hold?
