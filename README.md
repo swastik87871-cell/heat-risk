@@ -35,6 +35,7 @@ Type a town (or use your location). For each of the next 7 days you get:
 | **Hourly colour strip** with ✕ on hours too hot for hard work | See the whole day at a glance |
 | Advice, heatstroke warning signs, who is most at risk | What to actually do, and **108 / 112** for emergencies |
 | **English / हिंदी** switch, works on phones | The people most at risk often don't read English |
+| **Share on WhatsApp** + shareable link (`?lat=..&lon=..`) | Heat warnings spread person to person. A contractor can forward the week to the whole crew |
 | Pick-a-place list when names repeat | "Aurangabad" exists in two states. The app lets you choose instead of guessing |
 
 There is also a command-line version for developers:

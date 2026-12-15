@@ -37,6 +37,8 @@ const T = {
     geoDenied: "Location permission was denied. Type a town name instead.",
     netErr: "Could not reach the weather service. Check your internet and try again.",
     locale: "en-IN", langBtn: "हिंदी",
+    share: "Share on WhatsApp", copied: "Link copied.",
+    shareText: (place, day, level, safe) => `Heat risk for ${place}, ${day}: ${level}. Safer hours for hard outdoor work: ${safe}.`,
   },
   hi: {
     title: "हीट रिस्क इंडिया",
@@ -72,6 +74,8 @@ const T = {
     geoDenied: "लोकेशन की अनुमति नहीं मिली। शहर का नाम लिखें।",
     netErr: "मौसम सेवा से संपर्क नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें।",
     locale: "hi-IN", langBtn: "English",
+    share: "WhatsApp पर भेजें", copied: "लिंक कॉपी हो गया।",
+    shareText: (place, day, level, safe) => `${place} में ${day} को गर्मी का खतरा: ${level}। भारी बाहरी काम के लिए सुरक्षित घंटे: ${safe}।`,
   },
 };
 
@@ -99,6 +103,15 @@ $("#lang").addEventListener("click", () => {
   lang = lang === "en" ? "hi" : "en";
   localStorage.setItem("lang", lang);
   applyLang();
+
+// Opened from a shared link? Show that place straight away.
+{
+  const q = new URLSearchParams(location.search);
+  const lat = parseFloat(q.get("lat")), lon = parseFloat(q.get("lon"));
+  if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+    show({ label: (q.get("name") || "").slice(0, 80) || "__me", lat, lon }).catch(err => status(err.message));
+  }
+}
 });
 
 async function getJSON(url) {
@@ -149,6 +162,9 @@ async function show(place) {
   // so they are added in a second pass (IMD departure rule + "vs normal" line).
   lastDays = build(() => null);
   lastPlace = place;
+  // Put the place in the address so the page can be bookmarked or shared.
+  const q = new URLSearchParams({ lat: place.lat, lon: place.lon, name: place.label });
+  history.replaceState(null, "", `?${q}`);
   selected = 0;
   render();
   status(t().loadingNormals);
@@ -202,7 +218,11 @@ function detail() {
         return `<div class="cell l${s.hourly_levels[i]}${ok ? "" : " nowork"}" title="${hh(hr)} ${temps[i]}°C, ${rhs[i]}% RH: ${L.levels[s.hourly_levels[i]]}${ok ? "" : `, ${L.workNo}`}">${ok ? "" : "<b>✕</b>"}<span>${hr}</span></div>`;
       }).join("")}
     </div>
-    <p class="note">${L.strip}</p>`;
+    <p class="note">${L.strip}</p>
+    <p><a class="share" id="share" target="_blank" rel="noopener">${L.share}</a></p>`;
+  const place = lastPlace.label === "__me" ? L.yourLoc : lastPlace.label;
+  const text = L.shareText(place, dayName(d.date), L.levels[s.level], windows(s.safer_windows)) + " " + location.href;
+  $("#share").href = "https://wa.me/?text=" + encodeURIComponent(text);
 }
 
 $("#search").addEventListener("submit", async e => {
@@ -233,3 +253,12 @@ $("#locate").addEventListener("click", () => {
 });
 
 applyLang();
+
+// Opened from a shared link? Show that place straight away.
+{
+  const q = new URLSearchParams(location.search);
+  const lat = parseFloat(q.get("lat")), lon = parseFloat(q.get("lon"));
+  if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+    show({ label: (q.get("name") || "").slice(0, 80) || "__me", lat, lon }).catch(err => status(err.message));
+  }
+}
