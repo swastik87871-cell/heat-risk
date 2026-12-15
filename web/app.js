@@ -110,9 +110,10 @@ async function getJSON(url) {
 }
 
 async function geocode(name) {
-  const j = await getJSON(`https://geocoding-api.open-meteo.com/v1/search?count=5&country_code=IN&name=${encodeURIComponent(name)}`);
-  if (!j.results || !j.results.length) throw new Error(t().notFound(name));
-  return j.results.map(p => ({
+  const j = await getJSON(`https://geocoding-api.open-meteo.com/v1/search?count=5&countryCode=IN&name=${encodeURIComponent(name)}`);
+  const res = (j.results || []).filter(p => p.country_code === "IN");  // never show places outside India
+  if (!res.length) throw new Error(t().notFound(name));
+  return res.map(p => ({
     label: [p.name, p.admin2 && p.admin2 !== p.name ? p.admin2 : null, p.admin1].filter(Boolean).join(", "),
     lat: p.latitude, lon: p.longitude,
   }));
