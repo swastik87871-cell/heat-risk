@@ -19,3 +19,14 @@ def test_cli_reports_network_failure(monkeypatch, capsys):
     monkeypatch.setattr(cli, "forecast", boom)
     assert cli.main(["--lat", "1", "--lon", "2"]) == 1
     assert "429" in capsys.readouterr().err
+
+
+def test_cli_json_output_is_clean_json(monkeypatch, capsys):
+    import json
+    hours = list(range(24))
+    day = (hours, [30 + (12 if 10 <= h <= 16 else 0) for h in hours], [30] * 24)  # synthetic input
+    monkeypatch.setattr(cli, "normals", lambda lat, lon: {"tmax": lambda d: 37.0, "tmin": lambda d: 24.0})
+    monkeypatch.setattr(cli, "forecast", lambda lat, lon: {"2025-05-01": day})
+    assert cli.main(["--lat", "1", "--lon", "2", "--json"]) is None
+    out = json.loads(capsys.readouterr().out)
+    assert out["days"][0]["date"] == "2025-05-01" and out["days"][0]["imd"] == "Heat wave"

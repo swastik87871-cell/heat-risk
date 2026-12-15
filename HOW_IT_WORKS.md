@@ -34,7 +34,7 @@ Learn each item when you hit it in the code. The times assume basic Python and 3
 | 4 | HTTP and JSON APIs: URL query strings, `urllib`, status codes like 429 | All data comes from free APIs | `sources.py` | 2 hours |
 | 5 | Closures (a function that returns a function) | `daily_normals` returns `normal(date)` | `core.py` | 30 min |
 | 6 | `argparse` for command-line tools | The CLI | `cli.py` | 30 min |
-| 7 | pytest: `parametrize`, `monkeypatch`, `approx` | 61 tests | `tests/` | 2 hours |
+| 7 | pytest: `parametrize`, `monkeypatch`, `approx` | 62 tests | `tests/` | 2 hours |
 | 8 | JavaScript: `fetch`, `async/await`, `Map`, template strings, DOM events | The web app | `web/app.js` | 3-4 hours |
 | 9 | `localStorage` (caching in the browser) | Normals are downloaded once per place | `app.js` | 20 min |
 | 10 | GitHub Actions + Pages | Tests run, then the site deploys | `.github/workflows/pages.yml` | 1 hour |
@@ -122,13 +122,14 @@ Go through it function by function:
 
 ## 7. Step 3: the command-line app (`heatrisk/cli.py`)
 
-`pyproject.toml` declares a console script, so `pip install` creates a `heat-risk` command that calls `heatrisk.cli:main`. `argparse` reads either a place name or `--lat/--lon`. If the normals can't be downloaded, the app **carries on** with IMD's absolute rule and says so. Something useful beats a crash. If the forecast itself fails, it prints a clear message and exits with code 1.
+`pyproject.toml` declares a console script, so `pip install` creates a `heat-risk` command that calls `heatrisk.cli:main`. `argparse` reads either a place name or `--lat/--lon`. If the normals can't be downloaded, the app **carries on** with IMD's absolute rule and says so. Something useful beats a crash. If the forecast itself fails, it prints a clear message and exits with code 1. `--json` prints the same results as JSON for other programs. Messages then go to stderr, so stdout stays valid JSON.
 
 ---
 
 ## 8. Step 4: the web app (`web/`)
 
 - `engine.js` is a line-by-line port of `core.py`. It works both in Node (for tests) and in the browser (as `window.HeatEngine`).
+- **Sharing:** after a search the address becomes `?lat=..&lon=..&name=..`, so the link opens the same place. The WhatsApp button builds a `wa.me` link with a one-line summary. The place name from the link is only ever inserted with `textContent`, never as HTML, so a crafted link can't inject code.
 - `app.js` keeps every piece of text in a table `T` with `en` and `hi` versions. Elements in `index.html` carry `data-t="key"`, and `applyLang()` fills them in. The choice is saved in `localStorage`. Then it does this:
   1. Geocodes the town. If several places share the name, it shows buttons so the person can choose.
   2. Fetches the forecast.

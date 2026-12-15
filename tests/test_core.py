@@ -3,11 +3,25 @@ import pathlib
 
 import pytest
 
-from heatrisk.core import (daily_normals, felt_c, hard_work_ok, heat_index_c, hour_level, imd_flag, imd_night_flag,
-                           safer_windows, summarize_day, wet_bulb_c)
+from heatrisk.core import (
+    daily_normals,
+    felt_c,
+    hard_work_ok,
+    heat_index_c,
+    hour_level,
+    imd_flag,
+    imd_night_flag,
+    safer_windows,
+    summarize_day,
+    wet_bulb_c,
+)
 from heatrisk.sources import group_by_day, parse_nasa_power, parse_open_meteo
 
-F2C = lambda f: (f - 32) * 5 / 9
+
+def F2C(f):
+    return (f - 32) * 5 / 9
+
+
 VEC = json.loads((pathlib.Path(__file__).parent / "vectors.json").read_text())
 
 

@@ -4,8 +4,8 @@ write a report. Raw API responses are cached in data/ so the report is reproduci
     python -m scripts.validate
 """
 import json
-import statistics
 import pathlib
+import statistics
 import urllib.parse
 
 from heatrisk.core import LEVELS, daily_normals, summarize_day
