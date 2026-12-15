@@ -83,12 +83,15 @@ Full details, sources and design choices are in [HOW_IT_WORKS.md](HOW_IT_WORKS.m
 | Vijayawada, Apr-Jun 2015 ([the deadly 2015 heat wave](https://en.wikipedia.org/wiki/2015_Indian_heat_wave)) | 8 / 91 | 7 | 5 | 20 May (48.1°C) |
 | Kolkata, Apr-Jun 2024 (humid heat) | 23 / 91 | 12 | 8 | 30 Apr (46.9°C) |
 | Chennai, Apr-Jun 2024 (coastal, humid) | 8 / 91 | 1 | 4 | 1 May (41.1°C) |
+| Mumbai, Apr-Jun 2024 (coastal, humid) | 2 / 91 | 1 | 5 | 28 Apr (44.1°C) |
+| Shimla, Apr-Jun 2024 (hills) | 7 / 91 | 7 | 0 | 30 May (42.0°C) ⚠️ see below |
 | Bengaluru, Apr-Jun 2024 (mild control) | 3 / 91 | 3 | 0 | 30 Apr (40.8°C) |
 
 What this shows, honestly:
 - **It separates places and days.** Bengaluru, the mild control, has 0 hours too hot for hard work on a typical day. Delhi has 9. The orange and red days cluster in the real heat-wave spells.
 - **The hottest days line up with the real events.** Delhi's peak is 28-29 May 2024, when Safdarjung set a 79-year record of 46.8°C ([ThePrint](https://theprint.in/india/delhi-records-max-temp-of-46-8-deg-c-highest-in-79-years/2107342/)). Kolkata's peak is 30 April 2024, its hottest day in about 50 years ([Deccan Herald](https://www.deccanherald.com/india/west-bengal/at-43-degrees-celsius-kolkata-records-highest-temperature-in-50-years-3002117)).
 - **The history data runs hot.** NASA's grid says Kolkata hit 46.9°C, but the official station recorded 43.0°C (+3.9°C). For Delhi on 29 May it says 48.1°C against Safdarjung's 46.8°C (+1.3°C). That is why I don't treat it as ground truth. It is also why IMD's departure rule matters: compared with its *own* normal, a model's bias mostly cancels out.
+- **The history data fails in the hills.** NASA's ~50 km grid cell for Shimla sits at 898 m, while Shimla is at about 2,200 m. So it reports 42°C, which is impossible for Shimla. Hill towns can't be validated with this data. The live app uses Open-Meteo, which corrects temperature for the real elevation of the point, and its "hilly" rule uses that elevation. I have not been able to verify that correction myself.
 - **I changed the scale because of this validation.** Version 1 used the US weather service's 5 bands. On those, Delhi was "Danger" on **71 of 91 days**, and even Chennai in December came out as "High". A warning that is always on gets ignored (alert fatigue). With IMD's Indian bands, Delhi's orange/red days fell to 36, and every record day stayed red. The *work* advice kept the stricter US line, because that one is about physical labour, not general discomfort.
 
 ## Limits (read these)
