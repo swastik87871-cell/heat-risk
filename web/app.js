@@ -127,7 +127,7 @@ function renderIndia() {
   india.cities.forEach(c => {
     const row = document.createElement("li");
     const b = document.createElement("button");
-    b.type = "button"; b.className = "ghost small"; b.textContent = c.name;
+    b.type = "button"; b.className = "ghost small"; b.textContent = b.title = c.name;
     b.onclick = () => { show({ label: `${c.name}, ${c.state}`, lat: c.lat, lon: c.lon }).catch(err => status(err.message)); scrollTo(0, 0); };
     row.appendChild(b);
     c.days.forEach(d => {

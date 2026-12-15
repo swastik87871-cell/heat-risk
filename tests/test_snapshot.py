@@ -23,3 +23,14 @@ def test_snapshot_sorts_hottest_first_and_keeps_3_days():
 def test_snapshot_needs_one_response_per_city():
     with pytest.raises(ValueError):
         build([fake_forecast(33)], [{"name": "A", "state": "", "lat": 0, "lon": 0}] * 2)
+
+
+def test_snapshot_ties_broken_by_number_of_hot_days():
+    cities = [{"name": "A", "state": "S", "lat": 0, "lon": 0}, {"name": "B", "state": "S", "lat": 0, "lon": 0}]
+    one_hot = fake_forecast(40)
+    many_hot = fake_forecast(40)
+    # A: only the first day is hot; B: all days hot. Same peak, so B must come first.
+    n = len(one_hot["hourly"]["temperature_2m"])
+    one_hot["hourly"]["temperature_2m"] = one_hot["hourly"]["temperature_2m"][:24] + [20] * (n - 24)
+    snap = build([one_hot, many_hot], cities=cities)
+    assert [c["name"] for c in snap["cities"]] == ["B", "A"]
