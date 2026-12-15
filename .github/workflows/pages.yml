@@ -26,6 +26,9 @@ jobs:
     environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v7
+      # Cache-busting: browsers keep old JS/CSS for ~10 min, and a new page with an old
+      # engine.js would mix two versions of the rules.
+      - run: sed -i -E "s/(engine\.js|app\.js|style\.css)\"/\1?v=${GITHUB_SHA::7}\"/g" web/index.html && grep -n "?v=" web/index.html
       - uses: actions/upload-pages-artifact@v5
         with: { path: web }
       - id: d
