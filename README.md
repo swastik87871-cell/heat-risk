@@ -37,6 +37,7 @@ Type a town (or use your location). For each of the next 7 days you get:
 | Advice, heatstroke warning signs, who is most at risk | What to actually do, and **108 / 112** for emergencies |
 | **English / हिंदी** switch, works on phones | The people most at risk often don't read English |
 | **Share on WhatsApp** + shareable link (`?lat=..&lon=..`) | Heat warnings spread person to person. A contractor can forward the week to the whole crew |
+| **Works offline**, can be added to the phone's home screen | Shows the last saved forecast when there is no signal, which is common on sites and farms. It also opens straight to your town next time |
 | Pick-a-place list when names repeat | "Aurangabad" exists in two states. The app lets you choose instead of guessing |
 
 There is also a command-line version for developers:

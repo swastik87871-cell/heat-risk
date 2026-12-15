@@ -39,6 +39,7 @@ const T = {
     locale: "en-IN", langBtn: "हिंदी",
     wn: { "Warm night": "Warm night (IMD rule)", "Very warm night": "Very warm night (IMD rule)" },
     wnNote: "the night stays much warmer than normal, so the body cannot recover. Sleep in the coolest room, use a fan or wet cloth, and check on elderly people in the morning.",
+    offline: when => `You are offline or the weather service is down. Showing the forecast saved on ${when}.`,
     share: "Share on WhatsApp", copied: "Link copied.",
     shareText: (place, day, level, safe) => `Heat risk for ${place}, ${day}: ${level}. Safer hours for hard outdoor work: ${safe}.`,
   },
@@ -78,6 +79,7 @@ const T = {
     locale: "hi-IN", langBtn: "English",
     wn: { "Warm night": "गर्म रात (IMD नियम)", "Very warm night": "बहुत गर्म रात (IMD नियम)" },
     wnNote: "रात सामान्य से काफ़ी गर्म रहेगी, इसलिए शरीर को आराम नहीं मिलेगा। सबसे ठंडे कमरे में सोएँ, पंखा या गीला कपड़ा इस्तेमाल करें, और सुबह बुज़ुर्गों का हाल पूछें।",
+    offline: when => `इंटरनेट नहीं है या मौसम सेवा बंद है। ${when} को सेव किया गया अनुमान दिखाया जा रहा है।`,
     share: "WhatsApp पर भेजें", copied: "लिंक कॉपी हो गया।",
     shareText: (place, day, level, safe) => `${place} में ${day} को गर्मी का खतरा: ${level}। भारी बाहरी काम के लिए सुरक्षित घंटे: ${safe}।`,
   },
@@ -114,9 +116,19 @@ $("#lang").addEventListener("click", () => {
   const lat = parseFloat(q.get("lat")), lon = parseFloat(q.get("lon"));
   if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
     show({ label: (q.get("name") || "").slice(0, 80) || "__me", lat, lon }).catch(err => status(err.message));
+  } else if (savedForecast()) {
+    show(savedForecast().place).catch(err => status(err.message));  // returning visitor: their town at once
   }
 }
+
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").catch(() => {});  // offline support is a bonus, never a blocker
+}
 });
+
+function savedForecast() {
+  try { return JSON.parse(localStorage.getItem("last")); } catch (_) { return null; }
+}
 
 async function getJSON(url) {
   let r;
@@ -158,12 +170,24 @@ async function normalsFor(lat, lon) {
 async function show(place) {
   $("#choices").innerHTML = "";
   status(t().loading);
-  const j = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}` +
-    "&hourly=temperature_2m,relative_humidity_2m&forecast_days=7&timezone=auto");
+  let j, offlineNote = "";
+  try {
+    j = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}` +
+      "&hourly=temperature_2m,relative_humidity_2m&forecast_days=7&timezone=auto");
+    try { localStorage.setItem("last", JSON.stringify({ place, j, at: Date.now() })); } catch (_) {}
+  } catch (err) {
+    // Offline or the service is down: fall back to the last forecast this phone saved.
+    const last = savedForecast();
+    if (!last) throw err;
+    ({ place, j } = last);
+    offlineNote = t().offline(new Date(last.at).toLocaleString(t().locale, { dateStyle: "medium", timeStyle: "short" }));
+  }
   const hilly = j.elevation >= 1000;  // rough stand-in for IMD's "hilly regions"
   const h = j.hourly;
+  const today = new Date().toLocaleDateString("en-CA");  // YYYY-MM-DD, local
   const raw = [...E.groupByDay(h.time, h.temperature_2m, h.relative_humidity_2m)]
-    .filter(([, v]) => v[0].length >= 20);  // skip a part-day at the edge of the forecast
+    // skip part-days; in a saved (offline) forecast also skip days already gone
+    .filter(([d, v]) => v[0].length >= 20 && (!offlineNote || d >= today));
   const build = n => raw.map(([d, v]) => ({ date: d, raw: v, s: E.summarizeDay(...v, n.tmax(d), hilly, n.tmin(d)) }));
   // Show the forecast at once; the 10-year normals can take ~15 s the first time,
   // so they are added in a second pass (IMD departure rule + "vs normal" line).
@@ -173,17 +197,18 @@ async function show(place) {
   const q = new URLSearchParams({ lat: place.lat, lon: place.lon, name: place.label });
   history.replaceState(null, "", `?${q}`);
   selected = 0;
+  if (!raw.length) { status(offlineNote || t().netErr); return; }
   render();
-  status(t().loadingNormals);
+  status(offlineNote || t().loadingNormals);
   const token = place;  // ignore a slow answer if the person has searched again meanwhile
   try {
     const normal = await normalsFor(place.lat, place.lon);
     if (lastPlace !== token) return;
     lastDays = build(normal);
     render();
-    status("");
+    status(offlineNote);
   } catch (_) {
-    if (lastPlace === token) status(t().noNormals);
+    if (lastPlace === token) status(offlineNote || t().noNormals);
   }
 }
 
@@ -249,7 +274,11 @@ $("#search").addEventListener("submit", async e => {
       b.onclick = () => show(p).catch(err => status(err.message));
       box.appendChild(b);
     });
-  } catch (err) { status(err.message); }
+  } catch (err) {
+    const last = savedForecast();
+    if (err.message === t().netErr && last) return show(last.place).catch(e => status(e.message));
+    status(err.message);
+  }
 });
 
 $("#locate").addEventListener("click", () => {
@@ -269,5 +298,11 @@ applyLang();
   const lat = parseFloat(q.get("lat")), lon = parseFloat(q.get("lon"));
   if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
     show({ label: (q.get("name") || "").slice(0, 80) || "__me", lat, lon }).catch(err => status(err.message));
+  } else if (savedForecast()) {
+    show(savedForecast().place).catch(err => status(err.message));  // returning visitor: their town at once
   }
+}
+
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").catch(() => {});  // offline support is a bonus, never a blocker
 }
