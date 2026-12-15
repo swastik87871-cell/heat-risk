@@ -10,7 +10,9 @@
 | A developer, researcher or student | **The Python package + CLI** | `pip install git+https://github.com/swastik87871-cell/heat-risk` (details below) |
 
 ![Heat Risk India showing Delhi, 26 May - 1 June 2024](docs/screenshot-delhi-2024-replay.png)
-*Screenshot: real NASA POWER data for Delhi's May 2024 heat wave, replayed through the app. It is not a live forecast. The live app uses the current Open-Meteo forecast.*
+*Screenshots: real NASA POWER data for Delhi's May 2024 heat wave, replayed through the app. They are not a live forecast. The live app uses the current Open-Meteo forecast.*
+
+<img src="docs/screenshot-mobile-hindi.png" alt="The same data on a phone, in Hindi" width="300">
 
 ## The problem
 
