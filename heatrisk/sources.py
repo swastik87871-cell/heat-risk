@@ -66,7 +66,9 @@ def parse_nasa_power(data):
     keys = sorted(p["T2M"])  # 'YYYYMMDDHH'
     fill = data.get("header", {}).get("fill_value", -999)
     times = [f"{k[:4]}-{k[4:6]}-{k[6:8]}T{k[8:10]}:00" for k in keys]
-    clean = lambda v: None if v == fill else v
+
+    def clean(v):
+        return None if v == fill else v
     return group_by_day(times, [clean(p["T2M"][k]) for k in keys], [clean(p["RH2M"][k]) for k in keys])
 
 

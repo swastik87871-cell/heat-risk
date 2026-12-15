@@ -25,3 +25,13 @@ Source = "https://github.com/swastik87871-cell/heat-risk"
 
 [tool.setuptools]
 packages = ["heatrisk"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]  # pycodestyle, pyflakes, import order, bugbear
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/validate.py" = ["E501"]  # long Markdown table strings
+"tests/*" = ["E501"]

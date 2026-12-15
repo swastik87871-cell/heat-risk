@@ -105,6 +105,7 @@ pip install git+https://github.com/swastik87871-cell/heat-risk
 heat-risk Jaipur                     # 7-day outlook in the terminal
 heat-risk --lat 26.45 --lon 80.33    # any point
 python -m heatrisk Jaipur            # same thing
+heat-risk Jaipur --json              # machine-readable output for your own scripts
 ```
 
 Or download a tagged version from the [Releases page](https://github.com/swastik87871-cell/heat-risk/releases) and run `pip install heat_risk_india-1.0.0-py3-none-any.whl`.
@@ -125,7 +126,8 @@ imd_flag(44.0, normal_c=38.0)       # 'Heat wave' (6.0 C above normal)
 ```bash
 git clone https://github.com/swastik87871-cell/heat-risk && cd heat-risk
 pip install -e ".[test]"
-python -m pytest -q                  # 61 Python tests
+python -m pytest -q                  # 62 Python tests
+ruff check .                         # lint (CI runs this too)
 node --test tests/engine.test.js     # the JS engine gives the same answers as Python
 python -m scripts.validate           # rebuild VALIDATION.md (uses cached data in data/)
 ```
