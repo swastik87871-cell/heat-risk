@@ -14,6 +14,13 @@
 
 <img src="docs/screenshot-mobile-hindi.png" alt="The same data on a phone, in Hindi" width="300">
 
+## What this project shows (for reviewers)
+
+- **Turning published science into tested code:** NWS heat index, Stull wet-bulb and IMD's rules. Each one is checked against reference values, not just against itself.
+- **Validating on real data, and changing the design because of it:** the US danger scale caused alert fatigue on Indian data, so I switched to IMD's bands (see Validation).
+- **Two deliverables from one engine:** a static website for the public (no backend, offline-capable, English + Hindi, accessibility-checked) and a pip-installable package + CLI for developers. Python and JavaScript are kept identical by shared test vectors.
+- **Engineering hygiene:** 62 tests + lint in CI, automatic deploys, versioned releases, and honest limits.
+
 ## The problem
 
 - India's summers are getting more dangerous. Between March and mid-June 2024, India's Health Ministry logged **40,000+ suspected heatstroke cases and 110+ confirmed heat deaths** ([Business Standard](https://www.business-standard.com/india-news/110-heatwave-deaths-over-40k-cases-of-heatstroke-reported-in-india-124062000358_1.html)). Scientists say the real toll was far higher, at more than 700 deaths ([Down To Earth](https://www.downtoearth.org.in/amp/story/climate-change/seeing-red-india-had-over-700-heat-deaths-in-2024-much-higher-than-official-toll-claim-scientists)).
@@ -125,12 +132,14 @@ imd_flag(44.0, normal_c=38.0)       # 'Heat wave' (6.0 C above normal)
 
 ```bash
 git clone https://github.com/swastik87871-cell/heat-risk && cd heat-risk
-pip install -e ".[test]"
+pip install -e ".[test]" ruff
 python -m pytest -q                  # 62 Python tests
 ruff check .                         # lint (CI runs this too)
 node --test tests/engine.test.js     # the JS engine gives the same answers as Python
 python -m scripts.validate           # rebuild VALIDATION.md (uses cached data in data/)
 ```
+
+Accessibility: the web page was scanned with [axe-core](https://github.com/dequelabs/axe-core) (WCAG 2 A/AA rules) in English and Hindi, with 0 violations. That is an automated check only, not a test with screen-reader users.
 
 The website is `web/`: a static site with no server. Open `web/index.html` locally. GitHub Actions runs every test and then deploys `web/` to GitHub Pages.
 
