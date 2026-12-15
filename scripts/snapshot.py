@@ -26,10 +26,11 @@ def build(responses, cities=CITIES, now=None):
         out.append({**city, "days": [
             {"date": d, "level": s["level"], "tmax": s["tmax"], "no_hard_work_hours": s["no_hard_work_hours"],
              "imd": s["imd"]} for d, s in days]})
-    # Hottest risk first: peak level over the 3 days, then hours too hot for hard work.
+    # Hottest risk first: peak level over the 3 days, then hours too hot for hard work, then how many hot days.
     def peak(c, k):
         return max((d[k] for d in c["days"]), default=0)
-    out.sort(key=lambda c: (-peak(c, "level"), -peak(c, "no_hard_work_hours"), c["name"]))
+    out.sort(key=lambda c: (-peak(c, "level"), -peak(c, "no_hard_work_hours"), -sum(d["level"] for d in c["days"]),
+                            c["name"]))
     now = now or dt.datetime.now(dt.timezone.utc)
     return {"generated_utc": now.strftime("%Y-%m-%dT%H:%MZ"), "source": "Open-Meteo forecast",
             "note": "IMD absolute 45/47 C rule only (no normals in the daily snapshot)", "cities": out}
