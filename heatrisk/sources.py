@@ -24,8 +24,9 @@ def _get_json(url, timeout=30):
 
 
 def geocode(name, country="IN"):
-    q = urllib.parse.urlencode({"name": name, "count": 1, "country_code": country})
-    res = _get_json(f"https://geocoding-api.open-meteo.com/v1/search?{q}").get("results")
+    q = urllib.parse.urlencode({"name": name, "count": 5, "countryCode": country})
+    res = [r for r in _get_json(f"https://geocoding-api.open-meteo.com/v1/search?{q}").get("results") or []
+           if r.get("country_code") == country]  # the API's filter param is easy to get wrong; check
     if not res:
         raise LookupError(f"place not found: {name!r}")
     p = res[0]

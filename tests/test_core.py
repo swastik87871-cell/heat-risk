@@ -145,3 +145,13 @@ def test_vectors_day():
     assert s["danger_hours"] == exp["danger_hours"] and s["hourly_levels"] == exp["hourly_levels"]
     assert s["hourly_work_ok"] == exp["hourly_work_ok"] and s["no_hard_work_hours"] == exp["no_hard_work_hours"]
     assert [list(w) for w in s["safer_windows"]] == exp["safer_windows"]
+
+
+def test_geocode_drops_places_outside_india(monkeypatch):
+    from heatrisk import sources
+    fake = {"results": [{"name": "Aurangabad", "admin1": "Punjab", "latitude": 33, "longitude": 72, "country_code": "PK"},
+                        {"name": "Aurangabad", "admin1": "Bihar", "latitude": 24.7, "longitude": 84.4, "country_code": "IN"}]}
+    seen = {}
+    monkeypatch.setattr(sources, "_get_json", lambda url, timeout=30: seen.setdefault("url", url) and fake)
+    assert sources.geocode("Aurangabad")["state"] == "Bihar"
+    assert "countryCode=IN" in seen["url"]
