@@ -1,3 +1,6 @@
 __pycache__/
 .pytest_cache/
 docs/check.png
+build/
+dist/
+*.egg-info/
