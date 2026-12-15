@@ -9,6 +9,8 @@ import urllib.parse
 import urllib.request
 from collections import OrderedDict
 
+from heatrisk.core import daily_normals
+
 UA = {"User-Agent": "heat-risk-india/1.0 (portfolio project)"}
 
 
@@ -74,3 +76,12 @@ def history(lat, lon, start, end):
         "start": start, "end": end, "format": "JSON", "time-standard": "LST",
     })
     return parse_nasa_power(_get_json(f"https://power.larc.nasa.gov/api/temporal/hourly/point?{q}", timeout=120))
+
+
+def normals(lat, lon):
+    """Normal Tmax function (date -> C) from ERA5 2011-2020 via Open-Meteo's archive.
+    shortcut: 10 years instead of IMD's 30, to stay within the free rate limit."""
+    q = urllib.parse.urlencode({"latitude": lat, "longitude": lon, "start_date": "2011-01-01",
+                                "end_date": "2020-12-31", "daily": "temperature_2m_max", "timezone": "auto"})
+    d = _get_json(f"https://archive-api.open-meteo.com/v1/archive?{q}", timeout=60)["daily"]
+    return daily_normals(dict(zip(d["time"], d["temperature_2m_max"])))

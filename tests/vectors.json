@@ -168,6 +168,7 @@
   "expect": {
    "level": 3,
    "imd": "Heat wave",
+   "departure": 5.0,
    "danger_hours": 8,
    "safer_windows": [
     [
@@ -205,6 +206,98 @@
     1,
     1
    ]
+  },
+  "normal": 40.5
+ },
+ "imd": [
+  {
+   "tmax": 44,
+   "normal": 39.5,
+   "hilly": false,
+   "flag": "Heat wave"
+  },
+  {
+   "tmax": 44,
+   "normal": 37.5,
+   "hilly": false,
+   "flag": "Severe heat wave"
+  },
+  {
+   "tmax": 39.9,
+   "normal": 30,
+   "hilly": false,
+   "flag": null
+  },
+  {
+   "tmax": 41,
+   "normal": 36.5,
+   "hilly": false,
+   "flag": "Heat wave"
+  },
+  {
+   "tmax": 46,
+   "normal": null,
+   "hilly": false,
+   "flag": "Heat wave"
+  },
+  {
+   "tmax": 47.2,
+   "normal": 45,
+   "hilly": false,
+   "flag": "Severe heat wave"
+  },
+  {
+   "tmax": 32,
+   "normal": 26,
+   "hilly": true,
+   "flag": "Heat wave"
+  },
+  {
+   "tmax": 46,
+   "normal": null,
+   "hilly": true,
+   "flag": null
+  },
+  {
+   "tmax": 33,
+   "normal": 26.4,
+   "hilly": true,
+   "flag": "Severe heat wave"
+  }
+ ],
+ "normals": {
+  "records": {
+   "2001-01-01": 4.5,
+   "2001-01-05": 6.5,
+   "2001-02-28": 21.0,
+   "2001-03-01": 10.5,
+   "2001-12-30": 52.0,
+   "2001-12-31": 52.5,
+   "2001-06-15": 26.5,
+   "2002-01-01": 5.5,
+   "2002-01-05": 7.5,
+   "2002-02-28": 22.0,
+   "2002-03-01": 11.5,
+   "2002-12-30": 53.0,
+   "2002-12-31": 53.5,
+   "2002-06-15": 27.5,
+   "2004-01-01": 7.5,
+   "2004-01-05": 9.5,
+   "2004-02-28": 24.0,
+   "2004-02-29": 24.5,
+   "2004-03-01": 13.5,
+   "2004-12-30": 55.0,
+   "2004-12-31": 55.5,
+   "2004-06-15": 29.5
+  },
+  "window": 3,
+  "expect": {
+   "2024-01-01": 37.67,
+   "2024-02-29": 18.14,
+   "2024-03-02": 18.14,
+   "2023-12-31": 37.67,
+   "2024-06-15": 27.83,
+   "2024-09-01": null
   }
  }
 }
