@@ -118,7 +118,7 @@ python -m heatrisk Jaipur            # same thing
 heat-risk Jaipur --json              # machine-readable output for your own scripts
 ```
 
-Or download a tagged version from the [Releases page](https://github.com/swastik87871-cell/heat-risk/releases) and run `pip install heat_risk_india-1.0.0-py3-none-any.whl`.
+Or download a tagged version from the [Releases page](https://github.com/swastik87871-cell/heat-risk/releases) and run `pip install heat_risk_india-1.1.0-py3-none-any.whl`.
 
 Use the rules in your own code:
 

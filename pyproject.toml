@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "heat-risk-india"
-version = "1.0.0"
+version = "1.1.0"
 description = "7-day heat-stress outlook for India: heat index, wet-bulb, IMD heat-wave rules, safer outdoor hours"
 readme = "README.md"
 requires-python = ">=3.9"
