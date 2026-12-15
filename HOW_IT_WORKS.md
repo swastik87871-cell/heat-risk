@@ -164,6 +164,8 @@ What you learn from it:
 - The hottest days in the data match the real record days (Delhi on 28-29 May 2024, Kolkata on 30 April 2024).
 - **Reanalysis data is biased.** It read 3.9°C too hot for Kolkata and 1.3°C too hot for Delhi compared with official stations. This is the most important lesson: always check your data source against ground truth before believing it.
 
+- **Grids fail in mountains.** Shimla's grid cell is at 898 m instead of about 2,200 m, so the data says 42°C. Always check the elevation of your grid cell.
+
 What it does **not** prove: that the app reduces harm. Only a real user study could show that.
 
 ---
@@ -244,6 +246,6 @@ No, and the app says so. It is guidance. IMD is the authority. Forecast grids mi
 1. Read every Hindi string in `app.js` aloud. Fix anything that sounds unnatural, then add one more language you know.
 2. Check the warm-night flag against IMD's published warm-night days for Delhi in June 2024. Does it miss some, and why?
 3. Add a "work-rate" option (light / heavy) that lowers the safer-hours threshold for heavy work.
-4. Add 3 more validation cities, including a hill town (Shimla) and a coastal one (Mumbai). Does the "hilly" approximation hold?
+4. Find a data source that handles hill towns (for example, IMD station data for Shimla) and redo the Shimla row properly.
 5. Find IMD's station normal for one city and compare it with the app's 10-year ERA5 normal. How big is the gap?
 6. Show the app to 3 people who work outdoors. Write down what confused them and fix the top problem.

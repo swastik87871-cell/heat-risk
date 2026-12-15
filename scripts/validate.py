@@ -21,6 +21,8 @@ CASES = [
     ("Vijayawada, summer 2015", 16.51, 80.65, "20150401", "20150630"),
     ("Kolkata, summer 2024", 22.57, 88.36, "20240401", "20240630"),
     ("Chennai, summer 2024", 13.08, 80.27, "20240401", "20240630"),
+    ("Mumbai, summer 2024 (coastal, humid)", 19.08, 72.88, "20240401", "20240630"),
+    ("Shimla, summer 2024 (hills)", 31.10, 77.17, "20240401", "20240630"),
     ("Bengaluru, summer 2024 (control)", 12.97, 77.59, "20240401", "20240630"),
 ]
 
@@ -42,11 +44,13 @@ def run():
     lines = ["| Place and period | Days | " + " | ".join(LEVELS) + " | IMD-rule days | IMD warm nights | Median hours/day too hot for hard work | Hottest day (Tmax) | Peak wet-bulb |",
              "|---|---|" + "---|" * len(LEVELS) + "---|---|---|---|---|"]
     for label, lat, lon, s, e in CASES:
-        days = parse_nasa_power(fetch(lat, lon, s, e))
+        hourly = fetch(lat, lon, s, e)
+        days = parse_nasa_power(hourly)
+        hilly = hourly["geometry"]["coordinates"][2] >= 1000  # grid-cell elevation, same rule as the app
         clim = fetch(lat, lon, "19910101", "20201231", "daily", "T2M_MAX,T2M_MIN")["properties"]["parameter"]
         nmax, nmin = (daily_normals({f"{k[:4]}-{k[4:6]}-{k[6:]}": (None if v == -999 else v) for k, v in clim[p].items()})
                       for p in ("T2M_MAX", "T2M_MIN"))
-        sums = {d: summarize_day(*v, normal_c=nmax(d), tmin_normal_c=nmin(d)) for d, v in days.items() if len(v[0]) == 24}
+        sums = {d: summarize_day(*v, normal_c=nmax(d), hilly=hilly, tmin_normal_c=nmin(d)) for d, v in days.items() if len(v[0]) == 24}
         counts = [sum(x["level"] == i for x in sums.values()) for i in range(len(LEVELS))]
         imd = sum(bool(x["imd"]) for x in sums.values())
         wn = sum(bool(x["warm_night"]) for x in sums.values())
