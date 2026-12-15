@@ -2,7 +2,12 @@
 // Weather data is not cached here; app.js keeps the last forecast in localStorage.
 const CACHE = "heat-risk-shell";
 
-self.addEventListener("install", () => self.skipWaiting());
+const SHELL = ["./", "index.html", "style.css", "engine.js", "app.js", "icon.svg", "manifest.webmanifest"];
+
+self.addEventListener("install", e => {
+  // Pre-cache the app on the first visit, so it opens offline even if never reloaded online.
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 
 self.addEventListener("fetch", e => {
