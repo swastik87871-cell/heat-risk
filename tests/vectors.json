@@ -6,84 +6,96 @@
    "rh": 50,
    "hi": 19.3611,
    "tw": 13.6993,
-   "level": 0
+   "level": 0,
+   "work_ok": true
   },
   {
    "t": 30,
    "rh": 40,
    "hi": 29.6892,
    "tw": 20.4492,
-   "level": 1
+   "level": 0,
+   "work_ok": true
   },
   {
    "t": 32.2,
    "rh": 60,
    "hi": 37.5458,
    "tw": 25.9723,
-   "level": 2
+   "level": 1,
+   "work_ok": true
   },
   {
    "t": 37.8,
    "rh": 50,
    "hi": 48.017,
    "tw": 29.0026,
-   "level": 3
+   "level": 2,
+   "work_ok": false
   },
   {
    "t": 48,
    "rh": 10,
    "hi": 45.4269,
    "tw": 23.1232,
-   "level": 3
+   "level": 2,
+   "work_ok": false
   },
   {
    "t": 35,
    "rh": 70,
    "hi": 50.3406,
    "tw": 30.2534,
-   "level": 3
+   "level": 2,
+   "work_ok": false
   },
   {
    "t": 40,
    "rh": 75,
    "hi": 77.0298,
    "tw": 35.8321,
-   "level": 4
+   "level": 3,
+   "work_ok": false
   },
   {
    "t": 29,
    "rh": 90,
    "hi": 37.2312,
    "tw": 27.6346,
-   "level": 2
+   "level": 1,
+   "work_ok": true
   },
   {
    "t": 26,
    "rh": 95,
    "hi": 27.1361,
    "tw": 25.3677,
-   "level": 1
+   "level": 0,
+   "work_ok": true
   },
   {
    "t": 44,
    "rh": 20,
    "hi": 45.5396,
    "tw": 25.425,
-   "level": 3
+   "level": 2,
+   "work_ok": false
   },
   {
    "t": 33,
    "rh": 85,
    "hi": 50.7531,
    "tw": 30.7978,
-   "level": 3
+   "level": 2,
+   "work_ok": false
   },
   {
    "t": 46,
    "rh": 30,
    "hi": 56.6427,
    "tw": 30.4497,
-   "level": 4
+   "level": 3,
+   "work_ok": false
   }
  ],
  "day": {
@@ -166,10 +178,10 @@
    37
   ],
   "expect": {
-   "level": 3,
+   "level": 2,
    "imd": "Heat wave",
    "departure": 5.0,
-   "danger_hours": 8,
+   "danger_hours": 1,
    "safer_windows": [
     [
      5,
@@ -181,7 +193,14 @@
     ]
    ],
    "hourly_levels": [
-    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     1,
     1,
     1,
@@ -189,23 +208,43 @@
     1,
     1,
     2,
-    2,
-    2,
-    3,
-    3,
-    3,
-    3,
-    3,
-    3,
-    3,
-    3,
-    2,
-    2,
-    2,
-    2,
     1,
-    1
-   ]
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "hourly_work_ok": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "no_hard_work_hours": 8
   },
   "normal": 40.5
  },

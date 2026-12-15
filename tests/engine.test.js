@@ -9,12 +9,13 @@ test("hourly vectors match Python", () => {
     assert.ok(Math.abs(E.heatIndexC(c.t, c.rh) - c.hi) < 1e-3, `hi ${c.t}/${c.rh}`);
     assert.ok(Math.abs(E.wetBulbC(c.t, c.rh) - c.tw) < 1e-3, `tw ${c.t}/${c.rh}`);
     assert.strictEqual(E.hourLevel(c.t, c.rh), c.level);
+    assert.strictEqual(E.hardWorkOk(c.t, c.rh), c.work_ok);
   }
 });
 
 test("day summary matches Python", () => {
   const d = V.day, s = E.summarizeDay(d.hours, d.temps, d.rhs, d.normal);
-  for (const k of ["level", "imd", "departure", "danger_hours", "safer_windows", "hourly_levels"])
+  for (const k of ["level", "imd", "departure", "danger_hours", "safer_windows", "hourly_levels", "hourly_work_ok", "no_hard_work_hours"])
     assert.deepStrictEqual(s[k], d.expect[k], k);
 });
 
