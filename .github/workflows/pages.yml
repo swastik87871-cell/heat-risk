@@ -22,11 +22,10 @@ jobs:
       - run: pip install pytest
       - run: python -m pytest -q
       - run: node --test tests/engine.test.js  # runner image ships Node
-  deploy:
+  build:
     if: github.event_name != 'pull_request'
     needs: test
     runs-on: ubuntu-latest
-    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v7
       # Cache-busting: browsers keep old JS/CSS for ~10 min, and a new page with an old
@@ -34,5 +33,12 @@ jobs:
       - run: sed -i -E "s/(engine\.js|app\.js|style\.css)\"/\1?v=${GITHUB_SHA::7}\"/g" web/index.html && grep -n "?v=" web/index.html
       - uses: actions/upload-pages-artifact@v5
         with: { path: web }
+  # Separate job: deploy-pages in the same job as the upload sometimes can't see the
+  # artifact yet ("Found 0 artifact(s)").
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
       - id: d
         uses: actions/deploy-pages@v5
