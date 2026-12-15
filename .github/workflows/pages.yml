@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "30 0 * * *"  # 06:00 IST: rebuild the site with a fresh all-India snapshot
   pull_request:
 concurrency:
   group: pages
@@ -29,6 +31,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      # All-India snapshot (one API call). If it fails the site still deploys, just without that table.
+      - run: python -m scripts.snapshot
+        continue-on-error: true
       # Cache-busting: browsers keep old JS/CSS for ~10 min, and a new page with an old
       # engine.js would mix two versions of the rules.
       - run: sed -i -E "s/(engine\.js|app\.js|style\.css)\"/\1?v=${GITHUB_SHA::7}\"/g" web/index.html && grep -n "?v=" web/index.html

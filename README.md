@@ -45,6 +45,7 @@ Type a town (or use your location). For each of the next 7 days you get:
 | **English / हिंदी** switch, works on phones | The people most at risk often don't read English |
 | **Share on WhatsApp** + shareable link (`?lat=..&lon=..`) | Heat warnings spread person to person. A contractor can forward the week to the whole crew |
 | **Works offline**, can be added to the phone's home screen | Shows the last saved forecast when there is no signal, which is common on sites and farms. It also opens straight to your town next time |
+| **Across India, next 3 days**: about 50 cities, hottest first, refreshed daily | One glance shows where the heat is this week. Built once a day in GitHub Actions with a single API call, so 1 visitor or 1 million costs the same |
 | Pick-a-place list when names repeat | "Aurangabad" exists in two states. The app lets you choose instead of guessing |
 
 There is also a command-line version for developers:

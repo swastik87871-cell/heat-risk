@@ -137,6 +137,7 @@ Go through it function by function:
   4. Summarises each day.
   5. Draws the day cards, the detail panel and the 24-hour colour strip.
 - **Offline:** `sw.js` is a service worker that keeps a copy of the app's own files. `app.js` saves the last forecast in `localStorage`, and if the network fails it shows that forecast with a clear "saved on ..." note. `manifest.webmanifest` lets people add it to the home screen like an app.
+- **Across India:** `scripts/snapshot.py` runs in GitHub Actions every morning (cron `30 0 * * *` UTC = 6:00 AM IST) and on every deploy. It asks Open-Meteo for ~50 cities (`scripts/cities.json`) in **one** request, runs the same `summarize_day` on each, sorts hottest first and writes `web/today.json`. The page fetches that static file and hides the section if it is missing. This is the "precompute, then serve static files" idea from the scaling answer, in a small form. Limit: the snapshot has no normals, so only IMD's absolute 45/47°C heat-wave rule applies there; tapping a city gives the full outlook.
 - There is **no server**. The browser calls the free APIs directly (they allow it with CORS headers). So hosting is free on GitHub Pages, and it can't go down because of your server.
 - Accessibility: every colour also has a text label, the buttons have `aria-label`s, the status line uses `aria-live`, and the colours were darkened so white text has enough contrast.
 
@@ -234,7 +235,7 @@ The APIs allow browser calls, so a backend would add cost, an attack surface and
 Normals failing means the app falls back to IMD's absolute rule and says so. The forecast failing gives a clear error message, not a crash. Missing hourly values are skipped.
 
 **Q: How would you scale this to millions of users?**
-Precompute forecasts for India's ~780 districts on a schedule and serve static JSON from a CDN, instead of each browser calling the APIs. Then add SMS or WhatsApp alerts for opted-in users.
+Precompute forecasts on a schedule and serve static JSON from a CDN, instead of each browser calling the APIs. The site already does this for ~50 cities (`scripts/snapshot.py`, daily in GitHub Actions); the next step is India's ~780 districts. Then add SMS or WhatsApp alerts for opted-in users.
 
 **Q: Is this safe to rely on?**
 No, and the app says so. It is guidance. IMD is the authority. Forecast grids miss urban heat islands. A real deployment would need validation with health data and user testing.

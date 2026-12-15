@@ -37,6 +37,9 @@ const T = {
     geoDenied: "Location permission was denied. Type a town name instead.",
     netErr: "Could not reach the weather service. Check your internet and try again.",
     locale: "en-IN", langBtn: "हिंदी",
+    indiaH: "Across India: next 3 days", short: ["Low", "Caution", "Danger", "Extreme"],
+    indiaNote: when => `Hottest first. Updated daily from the Open-Meteo forecast, last at ${when}. Uses the IMD 45/47 °C rule only; tap a city for the full outlook with normals.`,
+    hrsHot: n => n ? `${n} h too hot for hard work` : "",
     wn: { "Warm night": "Warm night (IMD rule)", "Very warm night": "Very warm night (IMD rule)" },
     wnNote: "the night stays much warmer than normal, so the body cannot recover. Sleep in the coolest room, use a fan or wet cloth, and check on elderly people in the morning.",
     offline: when => `You are offline or the weather service is down. Showing the forecast saved on ${when}.`,
@@ -77,6 +80,9 @@ const T = {
     geoDenied: "लोकेशन की अनुमति नहीं मिली। शहर का नाम लिखें।",
     netErr: "मौसम सेवा से संपर्क नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें।",
     locale: "hi-IN", langBtn: "English",
+    indiaH: "पूरे भारत में: अगले 3 दिन", short: ["सामान्य", "सावधान", "खतरा", "अत्यधिक"],
+    indiaNote: when => `सबसे गर्म ऊपर। Open-Meteo पूर्वानुमान से रोज़ अपडेट, पिछली बार ${when}। इसमें सिर्फ IMD का 45/47 °C नियम है; पूरा अनुमान (सामान्य से तुलना सहित) देखने के लिए शहर पर टैप करें।`,
+    hrsHot: n => n ? `${n} घंटे भारी काम के लिए बहुत गर्म` : "",
     wn: { "Warm night": "गर्म रात (IMD नियम)", "Very warm night": "बहुत गर्म रात (IMD नियम)" },
     wnNote: "रात सामान्य से काफ़ी गर्म रहेगी, इसलिए शरीर को आराम नहीं मिलेगा। सबसे ठंडे कमरे में सोएँ, पंखा या गीला कपड़ा इस्तेमाल करें, और सुबह बुज़ुर्गों का हाल पूछें।",
     offline: when => `इंटरनेट नहीं है या मौसम सेवा बंद है। ${when} को सेव किया गया अनुमान दिखाया जा रहा है।`,
@@ -103,6 +109,39 @@ function applyLang() {
   $("#legend").innerHTML = t().levels.map((name, i) =>
     `<dt><span class="pill l${i}">${name}</span></dt><dd>${t().advice[i]}</dd>`).join("");
   if (lastDays) render();
+  renderIndia();
+}
+
+// Daily all-India snapshot, built by scripts/snapshot.py in CI. Missing file = section stays hidden.
+let india = null;
+fetch("today.json").then(r => r.ok ? r.json() : null).then(j => { india = j; renderIndia(); }).catch(() => {});
+
+function renderIndia() {
+  if (!india || !india.cities) return;
+  const L = t();
+  const when = new Date(india.generated_utc.replace("Z", ":00Z")).toLocaleString(L.locale, { dateStyle: "medium", timeStyle: "short" });
+  $("#indiaNote").textContent = L.indiaNote(when);
+  const box = $("#indiaList");
+  const dates = (india.cities[0] || { days: [] }).days.map(d => d.date);
+  box.innerHTML = `<li class="head" aria-hidden="true"><span></span>${dates.map(d => `<span>${dayName(d)}</span>`).join("")}</li>`;
+  india.cities.forEach(c => {
+    const row = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "ghost small"; b.textContent = c.name;
+    b.onclick = () => { show({ label: `${c.name}, ${c.state}`, lat: c.lat, lon: c.lon }).catch(err => status(err.message)); scrollTo(0, 0); };
+    row.appendChild(b);
+    c.days.forEach(d => {
+      const pill = document.createElement("span");
+      pill.className = `pill l${d.level}`;
+      pill.textContent = L.short[d.level];
+      pill.title = `${dayName(d.date)}: ${Math.round(d.tmax)}°C. ${L.hrsHot(d.no_hard_work_hours)}`;
+      row.appendChild(pill);
+    });
+    const worst = Math.max(0, ...c.days.map(d => d.no_hard_work_hours));
+    if (worst) row.insertAdjacentHTML("beforeend", `<small>${L.hrsHot(worst)}</small>`);
+    box.appendChild(row);
+  });
+  $("#india").hidden = false;
 }
 
 $("#lang").addEventListener("click", () => {
