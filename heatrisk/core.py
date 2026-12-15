@@ -52,15 +52,44 @@ def hour_level(t_c, rh):
     return max(by_felt, by_wet)
 
 
-def imd_flag(tmax_c):
-    """IMD's absolute-temperature rule for the plains: >=45 C heat wave,
-    >=47 C severe heat wave. (IMD's other rule needs the station's 30-year
-    normal, which we do not have; see limits in README.)"""
-    if tmax_c >= 47:
-        return "Severe heat wave"
-    if tmax_c >= 45:
-        return "Heat wave"
-    return None
+def imd_flag(tmax_c, normal_c=None, hilly=False):
+    """India Meteorological Department heat-wave rules (see HOW_IT_WORKS.md).
+
+    1. Departure from normal, once Tmax >= 40 C (plains) or >= 30 C (hills):
+       departure 4.5-6.4 C = heat wave, > 6.4 C = severe heat wave.
+    2. Plains only, absolute: Tmax >= 45 C = heat wave, >= 47 C = severe.
+    Rule 1 is skipped when no normal is known. Returns the worse result or None."""
+    flag = 0
+    if normal_c is not None and tmax_c >= (30 if hilly else 40):
+        dep = round(tmax_c - normal_c, 1)
+        flag = 2 if dep > 6.4 else 1 if dep >= 4.5 else 0
+    if not hilly:
+        flag = max(flag, 2 if tmax_c >= 47 else 1 if tmax_c >= 45 else 0)
+    return [None, "Heat wave", "Severe heat wave"][flag]
+
+
+def _doy(date):
+    """'YYYY-MM-DD' -> day index 0..364 on a fixed non-leap calendar (29 Feb counts as 28 Feb)."""
+    m, d = int(date[5:7]), min(int(date[8:10]), 28 if date[5:7] == "02" else 31)
+    return sum([31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][:m - 1]) + d - 1
+
+
+def daily_normals(records, window=7):
+    """Climatology from {'YYYY-MM-DD': tmax}: for each calendar day, the mean of
+    every year's Tmax within +-window days. Returns a function date -> normal (or None)."""
+    sums, counts = [0.0] * 365, [0] * 365
+    for date, v in records.items():
+        if v is not None:
+            i = _doy(date)
+            sums[i] += v
+            counts[i] += 1
+
+    def normal(date):
+        c = _doy(date)
+        idx = [(c + k) % 365 for k in range(-window, window + 1)]
+        n = sum(counts[i] for i in idx)
+        return round(sum(sums[i] for i in idx) / n, 2) if n else None
+    return normal
 
 
 def safer_windows(hours, levels, start=5, end=21, max_level=2):
@@ -81,14 +110,15 @@ def safer_windows(hours, levels, start=5, end=21, max_level=2):
     return out
 
 
-def summarize_day(hours, temps, rhs):
-    """One day's worth of hourly readings -> summary dict."""
+def summarize_day(hours, temps, rhs, normal_c=None, hilly=False):
+    """One day's worth of hourly readings -> summary dict.
+    normal_c: long-term normal Tmax for this place and date, if known."""
     if not (len(hours) == len(temps) == len(rhs)) or not hours:
         raise ValueError("need equal-length, non-empty hourly lists")
     levels = [hour_level(t, r) for t, r in zip(temps, rhs)]
     tmax = max(temps)
     peak = max(levels)
-    imd = imd_flag(tmax)
+    imd = imd_flag(tmax, normal_c, hilly)
     if imd:  # an official IMD heat wave is never shown as less than Danger
         peak = max(peak, 4 if imd.startswith("Severe") else 3)
     return {
@@ -99,6 +129,7 @@ def summarize_day(hours, temps, rhs):
         "level": peak,
         "level_name": LEVELS[peak],
         "imd": imd,
+        "departure": None if normal_c is None else round(tmax - normal_c, 1),
         "danger_hours": sum(lv >= 3 for lv in levels),
         "safer_windows": safer_windows(hours, levels),
         "hourly_levels": levels,

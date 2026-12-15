@@ -13,12 +13,21 @@ test("hourly vectors match Python", () => {
 });
 
 test("day summary matches Python", () => {
-  const d = V.day, s = E.summarizeDay(d.hours, d.temps, d.rhs);
-  for (const k of ["level", "imd", "danger_hours", "safer_windows", "hourly_levels"])
+  const d = V.day, s = E.summarizeDay(d.hours, d.temps, d.rhs, d.normal);
+  for (const k of ["level", "imd", "departure", "danger_hours", "safer_windows", "hourly_levels"])
     assert.deepStrictEqual(s[k], d.expect[k], k);
 });
 
 test("groupByDay skips missing values", () => {
   const g = E.groupByDay(["2025-05-01T00:00", "2025-05-01T01:00"], [30, null], [50, 50]);
   assert.deepStrictEqual(g.get("2025-05-01"), [[0], [30], [50]]);
+});
+
+test("IMD rules match Python", () => {
+  for (const c of V.imd) assert.strictEqual(E.imdFlag(c.tmax, c.normal, c.hilly), c.flag, JSON.stringify(c));
+});
+
+test("daily normals match Python", () => {
+  const n = E.dailyNormals(V.normals.records, V.normals.window);
+  for (const [date, want] of Object.entries(V.normals.expect)) assert.strictEqual(n(date), want, date);
 });

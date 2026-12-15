@@ -3,8 +3,8 @@ import pathlib
 
 import pytest
 
-from heatrisk.core import (felt_c, heat_index_c, hour_level, imd_flag, safer_windows,
-                           summarize_day, wet_bulb_c)
+from heatrisk.core import (daily_normals, felt_c, heat_index_c, hour_level, imd_flag,
+                           safer_windows, summarize_day, wet_bulb_c)
 from heatrisk.sources import group_by_day, parse_nasa_power, parse_open_meteo
 
 F2C = lambda f: (f - 32) * 5 / 9
@@ -41,6 +41,31 @@ def test_humid_heat_above_31_wet_bulb_is_extreme():
 @pytest.mark.parametrize("tmax, flag", [(44.9, None), (45, "Heat wave"), (47, "Severe heat wave")])
 def test_imd_absolute_rule(tmax, flag):
     assert imd_flag(tmax) == flag
+
+
+@pytest.mark.parametrize("tmax, normal, flag", [
+    (44.0, 39.6, None),                # departure 4.4: not yet
+    (44.0, 39.5, "Heat wave"),         # departure 4.5
+    (44.0, 37.6, "Heat wave"),         # departure 6.4
+    (44.0, 37.5, "Severe heat wave"),  # departure 6.5
+    (39.9, 30.0, None),                # plains need Tmax >= 40 first
+])
+def test_imd_departure_rule(tmax, normal, flag):
+    assert imd_flag(tmax, normal) == flag
+
+
+def test_imd_hills_use_30_and_skip_absolute_rule():
+    assert imd_flag(32, 26, hilly=True) == "Heat wave"
+    assert imd_flag(46, None, hilly=True) is None
+
+
+def test_daily_normals_window_and_leap_day():
+    recs = {"2001-05-01": 40.0, "2002-05-03": 42.0, "2003-05-20": 50.0, "2004-02-29": 30.0, "2005-02-28": 32.0}
+    n = daily_normals(recs, window=2)
+    assert n("2024-05-02") == 41.0        # 1 May and 3 May, not 20 May
+    assert n("2024-02-29") == 31.0        # leap day folds onto 28 Feb
+    assert n("2024-09-01") is None        # no data near that date
+    assert daily_normals({"2001-12-31": 10.0}, window=1)("2024-01-01") == 10.0  # wraps the year
 
 
 def test_safer_windows_skip_night_and_danger():
@@ -85,9 +110,21 @@ def test_vectors_hourly(c):
     assert hour_level(c["t"], c["rh"]) == c["level"]
 
 
+@pytest.mark.parametrize("c", VEC["imd"])
+def test_vectors_imd(c):
+    assert imd_flag(c["tmax"], c["normal"], c["hilly"]) == c["flag"]
+
+
+def test_vectors_normals():
+    n = daily_normals(VEC["normals"]["records"], VEC["normals"]["window"])
+    for date, want in VEC["normals"]["expect"].items():
+        assert n(date) == want
+
+
 def test_vectors_day():
     d = VEC["day"]
-    s = summarize_day(d["hours"], d["temps"], d["rhs"])
+    s = summarize_day(d["hours"], d["temps"], d["rhs"], normal_c=d["normal"])
+    assert s["departure"] == d["expect"]["departure"]
     exp = d["expect"]
     assert s["level"] == exp["level"] and s["imd"] == exp["imd"]
     assert s["danger_hours"] == exp["danger_hours"] and s["hourly_levels"] == exp["hourly_levels"]

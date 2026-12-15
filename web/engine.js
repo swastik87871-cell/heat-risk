@@ -32,10 +32,33 @@
     return Math.max(byFelt, byWet);
   }
 
-  function imdFlag(tmax) {
-    if (tmax >= 47) return "Severe heat wave";
-    if (tmax >= 45) return "Heat wave";
-    return null;
+  function imdFlag(tmax, normal = null, hilly = false) {
+    let flag = 0;
+    if (normal != null && tmax >= (hilly ? 30 : 40)) {
+      const dep = Math.round((tmax - normal) * 10) / 10;
+      flag = dep > 6.4 ? 2 : dep >= 4.5 ? 1 : 0;
+    }
+    if (!hilly) flag = Math.max(flag, tmax >= 47 ? 2 : tmax >= 45 ? 1 : 0);
+    return [null, "Heat wave", "Severe heat wave"][flag];
+  }
+
+  const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  function doy(date) {
+    const m = +date.slice(5, 7), d = Math.min(+date.slice(8, 10), m === 2 ? 28 : 31);
+    return MONTH_DAYS.slice(0, m - 1).reduce((a, b) => a + b, 0) + d - 1;
+  }
+
+  function dailyNormals(records, window = 7) {
+    const sums = new Array(365).fill(0), counts = new Array(365).fill(0);
+    for (const [date, v] of Object.entries(records)) {
+      if (v == null) continue;
+      const i = doy(date); sums[i] += v; counts[i] += 1;
+    }
+    return date => {
+      const c = doy(date); let s = 0, n = 0;
+      for (let k = -window; k <= window; k++) { const i = ((c + k) % 365 + 365) % 365; s += sums[i]; n += counts[i]; }
+      return n ? Math.round(s / n * 100) / 100 : null;
+    };
   }
 
   function saferWindows(hours, levels, start = 5, end = 21, maxLevel = 2) {
@@ -52,19 +75,20 @@
 
   const r1 = x => Math.round(x * 10) / 10;
 
-  function summarizeDay(hours, temps, rhs) {
+  function summarizeDay(hours, temps, rhs, normal = null, hilly = false) {
     if (!hours.length || hours.length !== temps.length || temps.length !== rhs.length)
       throw new Error("need equal-length, non-empty hourly lists");
     const levels = temps.map((t, i) => hourLevel(t, rhs[i]));
     const tmax = Math.max(...temps);
     let peak = Math.max(...levels);
-    const imd = imdFlag(tmax);
+    const imd = imdFlag(tmax, normal, hilly);
     if (imd) peak = Math.max(peak, imd.startsWith("Severe") ? 4 : 3);
     return {
       tmax: r1(tmax), tmin: r1(Math.min(...temps)),
       max_felt: r1(Math.max(...temps.map((t, i) => feltC(t, rhs[i])))),
       max_wet_bulb: r1(Math.max(...temps.map((t, i) => wetBulbC(t, rhs[i])))),
       level: peak, level_name: LEVELS[peak], imd,
+      departure: normal == null ? null : r1(tmax - normal),
       danger_hours: levels.filter(l => l >= 3).length,
       safer_windows: saferWindows(hours, levels),
       hourly_levels: levels,
@@ -83,6 +107,6 @@
     return days;
   }
 
-  const api = { LEVELS, heatIndexC, wetBulbC, feltC, hourLevel, imdFlag, saferWindows, summarizeDay, groupByDay };
+  const api = { LEVELS, heatIndexC, wetBulbC, feltC, hourLevel, imdFlag, dailyNormals, saferWindows, summarizeDay, groupByDay };
   if (typeof module !== "undefined") module.exports = api; else root.HeatEngine = api;
 })(this);
