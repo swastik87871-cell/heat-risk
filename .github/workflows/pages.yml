@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
   pull_request:
+concurrency:
+  group: pages
+  cancel-in-progress: false
 permissions:
   contents: read
   pages: write
@@ -20,7 +23,7 @@ jobs:
       - run: python -m pytest -q
       - run: node --test tests/engine.test.js  # runner image ships Node
   deploy:
-    if: github.event_name == 'push'
+    if: github.event_name != 'pull_request'
     needs: test
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
