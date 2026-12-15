@@ -71,6 +71,15 @@ def imd_flag(tmax_c, normal_c=None, hilly=False):
     return [None, "Heat wave", "Severe heat wave"][flag]
 
 
+def imd_night_flag(tmax_c, tmin_c, tmin_normal_c):
+    """IMD warm-night rule: only when Tmax >= 40 C; minimum-temperature departure
+    4.5-6.4 C = warm night, > 6.4 C = very warm night. None if no normal."""
+    if tmin_normal_c is None or tmax_c < 40:
+        return None
+    dep = round(tmin_c - tmin_normal_c, 1)
+    return "Very warm night" if dep > 6.4 else "Warm night" if dep >= 4.5 else None
+
+
 def _doy(date):
     """'YYYY-MM-DD' -> day index 0..364 on a fixed non-leap calendar (29 Feb counts as 28 Feb)."""
     m, d = int(date[5:7]), min(int(date[8:10]), 28 if date[5:7] == "02" else 31)
@@ -125,9 +134,9 @@ def safer_windows(hours, ok, start=5, end=21):
     return out
 
 
-def summarize_day(hours, temps, rhs, normal_c=None, hilly=False):
+def summarize_day(hours, temps, rhs, normal_c=None, hilly=False, tmin_normal_c=None):
     """One day's worth of hourly readings -> summary dict.
-    normal_c: long-term normal Tmax for this place and date, if known."""
+    normal_c / tmin_normal_c: long-term normal Tmax / Tmin for this place and date, if known."""
     if not (len(hours) == len(temps) == len(rhs)) or not hours:
         raise ValueError("need equal-length, non-empty hourly lists")
     levels = [hour_level(t, r) for t, r in zip(temps, rhs)]
@@ -146,6 +155,7 @@ def summarize_day(hours, temps, rhs, normal_c=None, hilly=False):
         "level_name": LEVELS[peak],
         "imd": imd,
         "departure": None if normal_c is None else round(tmax - normal_c, 1),
+        "warm_night": imd_night_flag(tmax, min(temps), tmin_normal_c),
         "danger_hours": sum(lv >= DANGER for lv in levels),
         "no_hard_work_hours": work_ok.count(False),
         "safer_windows": safer_windows(hours, work_ok),

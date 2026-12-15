@@ -43,6 +43,12 @@
     return [null, "Heat wave", "Severe heat wave"][flag];
   }
 
+  function imdNightFlag(tmax, tmin, tminNormal) {
+    if (tminNormal == null || tmax < 40) return null;
+    const dep = Math.round((tmin - tminNormal) * 10) / 10;
+    return dep > 6.4 ? "Very warm night" : dep >= 4.5 ? "Warm night" : null;
+  }
+
   const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   function doy(date) {
     const m = +date.slice(5, 7), d = Math.min(+date.slice(8, 10), m === 2 ? 28 : 31);
@@ -80,7 +86,7 @@
 
   const r1 = x => Math.round(x * 10) / 10;
 
-  function summarizeDay(hours, temps, rhs, normal = null, hilly = false) {
+  function summarizeDay(hours, temps, rhs, normal = null, hilly = false, tminNormal = null) {
     if (!hours.length || hours.length !== temps.length || temps.length !== rhs.length)
       throw new Error("need equal-length, non-empty hourly lists");
     const levels = temps.map((t, i) => hourLevel(t, rhs[i]));
@@ -95,6 +101,7 @@
       max_wet_bulb: r1(Math.max(...temps.map((t, i) => wetBulbC(t, rhs[i])))),
       level: peak, level_name: LEVELS[peak], imd,
       departure: normal == null ? null : r1(tmax - normal),
+      warm_night: imdNightFlag(tmax, Math.min(...temps), tminNormal),
       danger_hours: levels.filter(l => l >= DANGER).length,
       no_hard_work_hours: workOk.filter(x => !x).length,
       safer_windows: saferWindows(hours, workOk),
@@ -115,6 +122,6 @@
     return days;
   }
 
-  const api = { LEVELS, heatIndexC, wetBulbC, feltC, hourLevel, hardWorkOk, imdFlag, dailyNormals, saferWindows, summarizeDay, groupByDay };
+  const api = { LEVELS, heatIndexC, wetBulbC, feltC, hourLevel, hardWorkOk, imdFlag, imdNightFlag, dailyNormals, saferWindows, summarizeDay, groupByDay };
   if (typeof module !== "undefined") module.exports = api; else root.HeatEngine = api;
 })(this);

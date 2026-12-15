@@ -14,8 +14,8 @@ test("hourly vectors match Python", () => {
 });
 
 test("day summary matches Python", () => {
-  const d = V.day, s = E.summarizeDay(d.hours, d.temps, d.rhs, d.normal);
-  for (const k of ["level", "imd", "departure", "danger_hours", "safer_windows", "hourly_levels", "hourly_work_ok", "no_hard_work_hours"])
+  const d = V.day, s = E.summarizeDay(d.hours, d.temps, d.rhs, d.normal, false, d.tmin_normal);
+  for (const k of ["level", "imd", "departure", "danger_hours", "safer_windows", "hourly_levels", "hourly_work_ok", "no_hard_work_hours", "warm_night"])
     assert.deepStrictEqual(s[k], d.expect[k], k);
 });
 
@@ -31,4 +31,8 @@ test("IMD rules match Python", () => {
 test("daily normals match Python", () => {
   const n = E.dailyNormals(V.normals.records, V.normals.window);
   for (const [date, want] of Object.entries(V.normals.expect)) assert.strictEqual(n(date), want, date);
+});
+
+test("warm-night rule matches Python", () => {
+  for (const c of V.nights) assert.strictEqual(E.imdNightFlag(c.tmax, c.tmin, c.normal), c.flag, JSON.stringify(c));
 });

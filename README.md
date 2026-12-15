@@ -32,6 +32,7 @@ Type a town (or use your location). For each of the next 7 days you get:
 | **Safer hours for hard outdoor work** (05:00-21:00) | The practical answer for anyone who must work outside. This uses a stricter line than the day colour |
 | **Hours too hot for hard work** | Shows how long the dangerous part of the day lasts, not just that it exists |
 | **Compared with normal** | IMD's own departure-from-normal rule: is this heat unusual for *this* place? |
+| **Warm-night flag** (IMD rule) | Hot nights stop the body recovering, and many heat deaths follow them |
 | **Hourly colour strip** with ✕ on hours too hot for hard work | See the whole day at a glance |
 | Advice, heatstroke warning signs, who is most at risk | What to actually do, and **108 / 112** for emergencies |
 | **English / हिंदी** switch, works on phones | The people most at risk often don't read English |
@@ -86,7 +87,7 @@ What this shows, honestly:
 - **Normals here are approximate.** IMD uses 30-year station normals. The app uses 10 years (2011-2020) of ERA5 reanalysis, to stay within the free API limits. A recent 10-year normal is warmer, so the app can *miss* some departure-based heat waves. It errs on the side of saying "not a heat wave".
 - **"IMD-rule day" is not an IMD declaration.** IMD declares a heat wave only when at least 2 stations in a meteorological sub-division meet the criteria on 2 consecutive days. This tool checks the criteria for one grid point on one day.
 - **Coastal rule not implemented.** IMD has a separate threshold for coastal stations (Tmax ≥ 37°C). Hills are approximated as "elevation ≥ 1000 m".
-- **No warm-night rule.** IMD also flags warm nights, which need a minimum-temperature normal. The app only notes when the night stays ≥ 30°C.
+- **Warm nights are approximate.** IMD's warm-night rule compares the night's minimum with its normal. The app uses the lowest hourly temperature of the calendar day, which is usually early morning, against a 10-year normal. On the history data it flagged only 3 warm nights in Delhi's 2024 summer, which looks low, and I haven't checked it against IMD's own warm-night reports.
 - **English and Hindi only.** Many people at risk read Bengali, Telugu, Marathi, Tamil and other languages. The Hindi text was written by an AI and has not yet been checked by a native speaker.
 - **Not tested with real users yet.** The next honest step is to show it to 5-10 outdoor workers or their employers and see if they understand and use it.
 
@@ -119,7 +120,7 @@ imd_flag(44.0, normal_c=38.0)       # 'Heat wave' (6.0 C above normal)
 ```bash
 git clone https://github.com/swastik87871-cell/heat-risk && cd heat-risk
 pip install -e ".[test]"
-python -m pytest -q                  # 54 Python tests
+python -m pytest -q                  # 61 Python tests
 node --test tests/engine.test.js     # the JS engine gives the same answers as Python
 python -m scripts.validate           # rebuild VALIDATION.md (uses cached data in data/)
 ```
