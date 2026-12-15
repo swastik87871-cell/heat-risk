@@ -34,7 +34,7 @@ Learn each item when you hit it in the code. The times assume basic Python and 3
 | 4 | HTTP and JSON APIs: URL query strings, `urllib`, status codes like 429 | All data comes from free APIs | `sources.py` | 2 hours |
 | 5 | Closures (a function that returns a function) | `daily_normals` returns `normal(date)` | `core.py` | 30 min |
 | 6 | `argparse` for command-line tools | The CLI | `cli.py` | 30 min |
-| 7 | pytest: `parametrize`, `monkeypatch`, `approx` | 47 tests | `tests/` | 2 hours |
+| 7 | pytest: `parametrize`, `monkeypatch`, `approx` | 54 tests | `tests/` | 2 hours |
 | 8 | JavaScript: `fetch`, `async/await`, `Map`, template strings, DOM events | The web app | `web/app.js` | 3-4 hours |
 | 9 | `localStorage` (caching in the browser) | Normals are downloaded once per place | `app.js` | 20 min |
 | 10 | GitHub Actions + Pages | Tests run, then the site deploys | `.github/workflows/pages.yml` | 1 hour |
@@ -61,11 +61,12 @@ People affected: tens of millions of outdoor workers in India (construction, agr
 
 **Heat index ("feels like"):** a formula from the US National Weather Service. It was fitted to experiments on how hot a person in the shade *feels* at a given temperature and humidity. It is defined in °F, so the code converts °C → °F → formula → °C.
 - It starts with a simple formula. If the result is 80°F or more, it switches to a bigger "regression" formula (Rothfusz), with two small corrections for very dry and very humid air.
-- NWS bands: 80-90°F Caution, 90-103°F Extreme Caution, 103-124°F Danger, 125°F+ Extreme Danger. In °C that is 26.7 / 32.2 / 39.4 / 51.7.
+- IMD uses the same equation for its experimental heat index, with Indian colour bands: **green ≤ 35°C, yellow 36-45, orange 46-55, red > 55** ([PIB, 20 Jul 2023](https://www.pib.gov.in/PressReleasePage.aspx?PRID=1941012)). These are the app's four levels.
+- The NWS bands are stricter: its "Danger" starts at 103°F (39.4°C), where heat exhaustion is likely "with prolonged exposure and/or physical activity". The app uses that line for one thing only: deciding which hours are too hot for **hard physical work**.
 
 **Wet-bulb temperature (Tw):** the temperature a wet cloth would reach as water evaporates from it. It is the lowest temperature sweat can cool you towards. We use Stull's 2011 formula, which is accurate to about ±1°C for normal conditions.
 - 35°C Tw was long called the theoretical limit of human survival.
-- Lab experiments at Penn State (Vecellio et al., 2022) found that young, healthy people lost control of their core temperature at about **31°C Tw** in humid heat. So this project treats Tw ≥ 31°C as Extreme.
+- Lab experiments at Penn State (Vecellio et al., 2022) found that young, healthy people lost control of their core temperature at about **31°C Tw** in humid heat. So this project treats Tw ≥ 31°C as Extreme (red).
 
 **IMD heat-wave rules** (India Meteorological Department, [definition](https://mausam.imd.gov.in/pdfs/heatcolduser/Definition.pdf)):
 - It only counts once Tmax ≥ 40°C (plains) or ≥ 30°C (hills).
@@ -97,11 +98,12 @@ Go through it function by function:
 - `heat_index_c(t_c, rh)`: °C → °F, simple formula, then switch to the Rothfusz regression if needed, apply the corrections, then back to °C.
 - `wet_bulb_c(t_c, rh)`: Stull's formula, copied exactly from the paper.
 - `felt_c(t_c, rh)`: `max(heat index, air temperature)`. **This is a design decision. See section 11.**
-- `hour_level(t_c, rh)`: band from the felt temperature (0-4), band from wet-bulb (4 if ≥ 31 else 0), take the max.
+- `hour_level(t_c, rh)`: IMD colour band from the felt temperature (0-3), band from wet-bulb (3 if ≥ 31 else 0), take the max.
+- `hard_work_ok(t_c, rh)`: True if felt < 39.4°C and the hour is below orange.
 - `imd_flag(tmax, normal, hilly)`: implements both IMD rules and returns the worse one.
 - `_doy(date)` and `daily_normals(records, window=7)`: builds a "normal" for each calendar day. It averages every year's Tmax within ±7 days of that date. Averaging over a window smooths out noise, because 10 years gives only 10 values per exact date but 150 values with a ±7-day window. 29 Feb is folded onto 28 Feb, and the window wraps around New Year.
-- `safer_windows(hours, levels)`: finds continuous runs of daytime hours (05-21) below Danger.
-- `summarize_day(...)`: puts it all together for one day. If IMD's rule fires, the day is at least Danger (or Extreme for a severe heat wave).
+- `safer_windows(hours, ok)`: finds continuous runs of daytime hours (05-21) where hard work is OK.
+- `summarize_day(...)`: puts it all together for one day. If IMD's rule fires, the day is at least orange (red for a severe heat wave).
 
 ---
 
@@ -152,7 +154,8 @@ Note: the parity inputs are synthetic (made-up test inputs) and labelled that wa
 `scripts/validate.py` downloads 91 days of real hourly data per city from NASA POWER, plus 1991-2020 normals from the same source, and counts how many days land at each level. See `VALIDATION.md` and the README.
 
 What you learn from it:
-- The mild control city (Bengaluru) gets far fewer Danger days than the plains cities. That is a good sign that the rules discriminate.
+- The mild control city (Bengaluru) has a median of 0 hours too hot for hard work per day. Delhi has 9. That is a good sign that the rules discriminate.
+- **It changed the design.** On the first version's US scale, Delhi was "Danger" on 71 of 91 days. A warning that is always on gets ignored. Switching to IMD's bands brought that down to 36 orange/red days, and every record day stayed red.
 - The hottest days in the data match the real record days (Delhi on 28-29 May 2024, Kolkata on 30 April 2024).
 - **Reanalysis data is biased.** It read 3.9°C too hot for Kolkata and 1.3°C too hot for Delhi compared with official stations. This is the most important lesson: always check your data source against ground truth before believing it.
 
@@ -164,8 +167,8 @@ What it does **not** prove: that the app reduces harm. Only a real user study co
 
 1. **"Felt" never below air temperature.** The NWS regression was fitted for humid US conditions. For 48°C at 10% humidity it outputs about 45°C, which would understate India's dry heat. Taking `max(HI, T)` is conservative.
 2. **Take the worst of several signals** (heat index, wet-bulb, IMD rule). For a safety tool, a false alarm costs less than a missed alarm, up to a point. See the next item.
-3. **Alert fatigue.** On the NWS scale, most Indian summer afternoons really are "Danger". A tool that says "Danger" 70 days in a row gets ignored. So the UI leads with **safer hours** and **number of Danger hours**, which still vary a lot from day to day, and adds **departure from normal** to show what is *unusual*.
-4. **The safer window means "below Danger", not "Low".** Under the strict version there were almost no safer hours in May, which helps nobody.
+3. **Two thresholds for two questions.** "How dangerous is today for the public?" uses IMD's Indian colour bands, which people already recognise. "When can I do heavy work?" uses the stricter NWS line, because a working body makes its own heat. With one threshold for both, you either cry wolf every day or tell labourers that 44°C at noon is fine.
+4. **Alert fatigue was measured, not guessed.** The validation showed the US scale lit up "Danger" on 71 of 91 Delhi days, so I switched the day level to IMD's bands (36 days). The UI also leads with **safer hours** and **hours too hot for hard work**, which vary a lot from day to day, and shows **departure from normal** to say what is *unusual*.
 5. **10-year normals instead of 30** to fit Open-Meteo's free rate limit. A 30-year request counts as hundreds of API calls. It is cached per ~25 km cell so each place downloads it only once.
 6. **No backend, no API keys.** Free to host, nothing to leak, nothing to maintain.
 
@@ -212,8 +215,8 @@ Tests compare them with published reference values: the NWS heat-index chart and
 **Q: How do you keep the JavaScript and Python versions in sync?**
 With shared test vectors. Python generates expected outputs into `vectors.json`, and a Node test checks the JS engine against the same file. Any drift fails CI.
 
-**Q: Your validation says Delhi was "Danger" on 71 of 91 days. Isn't that useless?**
-That is the alert-fatigue problem, and I designed around it. The physiology is real: those afternoons are dangerous for heavy outdoor work. But a constant label carries no information, so the app leads with safer hours, the number of dangerous hours and the departure from normal, which do vary.
+**Q: Why did you change from the US heat-index scale to IMD's?**
+My own validation showed that on the US scale, Delhi was "Danger" on 71 of 91 summer days, and Chennai in December came out as "High". A constant warning carries no information and gets ignored. IMD's bands are calibrated for India and match the colours people already see. That cut Delhi's orange/red days to 36 without losing any record days. I kept the stricter US line for one question, whether hard physical work is safe, because that is what it was designed for.
 
 **Q: What did you learn from the validation?**
 That the data source matters. NASA's reanalysis read Kolkata's record day at 46.9°C when the station measured 43.0°C. Comparing against the place's *own* normal from the same source cancels much of that bias. That is one reason IMD's departure rule is useful.
