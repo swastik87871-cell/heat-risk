@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased (website only)
+- "Across India: next 3 days": ~50 cities, hottest first, built daily by `scripts/snapshot.py` in GitHub Actions (one API call) and served as static `today.json`.
+
 ## 1.1.0 (2026-12-15)
 - IMD warm-night rule (Python, web, validation).
 - `heat-risk --json` machine-readable output.

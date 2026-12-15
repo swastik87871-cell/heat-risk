@@ -41,3 +41,9 @@ button.small { padding: 6px 12px; font-size: .95rem; }
   .row button { flex: 1 1 auto; }
 }
 a.share { display: inline-block; background: #1f7a3a; color: #fff; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+.india { list-style: none; padding: 0; max-height: 420px; overflow-y: auto; }
+.india li { display: grid; grid-template-columns: minmax(6rem, 1fr) repeat(3, 5.2rem); align-items: center; gap: 4px 6px; padding: 6px 0; border-bottom: 1px solid #ddd; }
+.india li button { text-align: left; padding: 6px 10px; }
+.india li > span.pill { text-align: center; padding: 2px 4px; font-size: .8rem; }
+.india small { grid-column: 1 / -1; color: #555; }
+.india li.head { font-size: .8rem; color: #555; text-align: center; position: sticky; top: 0; background: #fffaf5; z-index: 1; }
