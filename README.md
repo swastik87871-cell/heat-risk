@@ -42,11 +42,15 @@ Type a town (or use your location). For each of the next 7 days you get:
 There is also a command-line version for developers:
 
 ```
-$ heat-risk Nagpur
-date       level      Tmax  Tmin  felt  wetbulb   vs normal  IMD              safer outdoor hours
-2026-12-15 Caution    26.8  15.9  26.8     16.0           -  -                05-21h
+$ heat-risk Jaipur          # real run, 15 Dec 2026 (winter, so everything is green)
+Heat risk outlook for Jaipur, Rajasthan
+
+date       level      Tmax  Tmin  felt  wetbulb   vs normal  IMD                         safer hours for hard work
+2026-12-15 Low        21.3   9.4  21.3     10.5           -  -                           05-21h
+2026-12-16 Low        21.2   9.9  21.2     11.9           -  -                           05-21h
 ...
 ```
+(In that run the normals download was refused by the network, so "vs normal" shows "-". The tool carried on with IMD's 45/47°C rule, which is the intended fallback.)
 
 ## How it decides (short version)
 

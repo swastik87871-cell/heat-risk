@@ -74,6 +74,8 @@ People affected: tens of millions of outdoor workers in India (construction, agr
 - Or by the actual temperature: Tmax ≥ 45°C is a heat wave, ≥ 47°C is severe.
 - Officially it is *declared* only when 2+ stations in a sub-division meet the rule for 2 consecutive days. We check one point on one day.
 
+- **Warm night:** on a day that reached 40°C, a minimum temperature 4.5-6.4°C above its normal is a warm night, and more than 6.4°C above is a very warm night.
+
 **Normal:** the average maximum temperature for that place on that calendar date, over many years. "Departure" = today's Tmax − normal.
 
 ---
