@@ -131,7 +131,7 @@ def test_parse_nasa_power_shape_and_fill_value():
     assert parse_nasa_power(data)["2024-05-28"] == ([13], [48.5], [9.0])
 
 
-# --- shared vectors (the JS engine is tested against the same file) --------------
+# --- reference vectors (whole-day regression cases) -----------------------------
 @pytest.mark.parametrize("c", VEC["hours"])
 def test_vectors_hourly(c):
     assert heat_index_c(c["t"], c["rh"]) == pytest.approx(c["hi"], abs=1e-3)

@@ -4,4 +4,3 @@ docs/check.png
 build/
 dist/
 *.egg-info/
-web/today.json

@@ -1,7 +1,7 @@
 # Changelog
 
-## Unreleased (website only)
-- "Across India: next 3 days": ~50 cities, hottest first, built daily by `scripts/snapshot.py` in GitHub Actions (one API call) and served as static `today.json`.
+## Unreleased
+- Removed the website (GitHub Pages site, `web/`, the daily all-India snapshot and the JS engine). Heat Risk India is now the Python package and CLI only; earlier releases' notes below describe the site as it was.
 
 ## 1.1.0 (2026-12-15)
 - IMD warm-night rule (Python, web, validation).
