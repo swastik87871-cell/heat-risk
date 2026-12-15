@@ -80,9 +80,11 @@ def history(lat, lon, start, end):
 
 
 def normals(lat, lon):
-    """Normal Tmax function (date -> C) from ERA5 2011-2020 via Open-Meteo's archive.
+    """Normal Tmax and Tmin functions {"tmax": date -> C, "tmin": date -> C} from ERA5
+    2011-2020 via Open-Meteo's archive.
     shortcut: 10 years instead of IMD's 30, to stay within the free rate limit."""
     q = urllib.parse.urlencode({"latitude": lat, "longitude": lon, "start_date": "2011-01-01",
-                                "end_date": "2020-12-31", "daily": "temperature_2m_max", "timezone": "auto"})
+                                "end_date": "2020-12-31", "daily": "temperature_2m_max,temperature_2m_min",
+                                "timezone": "auto"})
     d = _get_json(f"https://archive-api.open-meteo.com/v1/archive?{q}", timeout=60)["daily"]
-    return daily_normals(dict(zip(d["time"], d["temperature_2m_max"])))
+    return {k: daily_normals(dict(zip(d["time"], d[f"temperature_2m_{k[1:]}"]))) for k in ("tmax", "tmin")}

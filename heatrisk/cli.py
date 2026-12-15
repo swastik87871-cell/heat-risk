@@ -36,18 +36,18 @@ def main(argv=None):
         normal = normals(p["lat"], p["lon"])
     except Exception as e:  # still useful without normals: IMD's absolute rule applies
         print(f"(could not load normal temperatures: {e}; using IMD's 45/47 C rule only)\n")
-        normal = lambda d: None
+        normal = {"tmax": lambda d: None, "tmin": lambda d: None}
     try:
         days = forecast(p["lat"], p["lon"])
     except OSError as e:  # urllib errors (network, 429 rate limit) are OSErrors
         print(f"Could not download the forecast: {e}. Try again in a minute.", file=sys.stderr)
         return 1
-    print(f"{'date':<11}{'level':<9}{'Tmax':>6}{'Tmin':>6}{'felt':>6}{'wetbulb':>9}  {'vs normal':>10}  {'IMD':<17}safer hours for hard work")
+    print(f"{'date':<11}{'level':<9}{'Tmax':>6}{'Tmin':>6}{'felt':>6}{'wetbulb':>9}  {'vs normal':>10}  {'IMD':<28}safer hours for hard work")
     for day, (h, t, rh) in days.items():
-        s = summarize_day(h, t, rh, normal_c=normal(day))
+        s = summarize_day(h, t, rh, normal_c=normal["tmax"](day), tmin_normal_c=normal["tmin"](day))
         dep = "-" if s["departure"] is None else f"{s['departure']:+}"
         print(f"{day:<11}{s['level_name']:<9}{s['tmax']:>6}{s['tmin']:>6}{s['max_felt']:>6}{s['max_wet_bulb']:>9}  "
-              f"{dep:>10}  {s['imd'] or '-':<17}{fmt_windows(s['safer_windows'])}")
+              f"{dep:>10}  {(s['imd'] or '-') + (' + ' + s['warm_night'] if s['warm_night'] else ''):<28}{fmt_windows(s['safer_windows'])}")
     print("\nForecast data: Open-Meteo. This is guidance, not an official IMD warning.")
 
 

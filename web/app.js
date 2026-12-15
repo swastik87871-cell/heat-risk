@@ -37,6 +37,8 @@ const T = {
     geoDenied: "Location permission was denied. Type a town name instead.",
     netErr: "Could not reach the weather service. Check your internet and try again.",
     locale: "en-IN", langBtn: "हिंदी",
+    wn: { "Warm night": "Warm night (IMD rule)", "Very warm night": "Very warm night (IMD rule)" },
+    wnNote: "the night stays much warmer than normal, so the body cannot recover. Sleep in the coolest room, use a fan or wet cloth, and check on elderly people in the morning.",
     share: "Share on WhatsApp", copied: "Link copied.",
     shareText: (place, day, level, safe) => `Heat risk for ${place}, ${day}: ${level}. Safer hours for hard outdoor work: ${safe}.`,
   },
@@ -74,6 +76,8 @@ const T = {
     geoDenied: "लोकेशन की अनुमति नहीं मिली। शहर का नाम लिखें।",
     netErr: "मौसम सेवा से संपर्क नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें।",
     locale: "hi-IN", langBtn: "English",
+    wn: { "Warm night": "गर्म रात (IMD नियम)", "Very warm night": "बहुत गर्म रात (IMD नियम)" },
+    wnNote: "रात सामान्य से काफ़ी गर्म रहेगी, इसलिए शरीर को आराम नहीं मिलेगा। सबसे ठंडे कमरे में सोएँ, पंखा या गीला कपड़ा इस्तेमाल करें, और सुबह बुज़ुर्गों का हाल पूछें।",
     share: "WhatsApp पर भेजें", copied: "लिंक कॉपी हो गया।",
     shareText: (place, day, level, safe) => `${place} में ${day} को गर्मी का खतरा: ${level}। भारी बाहरी काम के लिए सुरक्षित घंटे: ${safe}।`,
   },
@@ -136,16 +140,19 @@ async function geocode(name) {
 // shortcut: 10 years, not IMD's 30, to stay inside Open-Meteo's free per-minute limit
 // (long requests count as many calls). Cached per ~25 km cell so it is fetched once.
 async function normalsFor(lat, lon) {
-  const key = `normals:${(Math.round(lat * 4) / 4).toFixed(2)},${(Math.round(lon * 4) / 4).toFixed(2)}`;
+  const key = `normals2:${(Math.round(lat * 4) / 4).toFixed(2)},${(Math.round(lon * 4) / 4).toFixed(2)}`;
   let recs = null;
   try { recs = JSON.parse(localStorage.getItem(key)); } catch (_) {}
   if (!recs) {
     const j = await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}` +
-      "&start_date=2011-01-01&end_date=2020-12-31&daily=temperature_2m_max&timezone=auto");
-    recs = Object.fromEntries(j.daily.time.map((d, i) => [d, j.daily.temperature_2m_max[i]]));
+      "&start_date=2011-01-01&end_date=2020-12-31&daily=temperature_2m_max,temperature_2m_min&timezone=auto");
+    recs = {
+      tmax: Object.fromEntries(j.daily.time.map((d, i) => [d, j.daily.temperature_2m_max[i]])),
+      tmin: Object.fromEntries(j.daily.time.map((d, i) => [d, j.daily.temperature_2m_min[i]])),
+    };
     try { localStorage.setItem(key, JSON.stringify(recs)); } catch (_) {}
   }
-  return E.dailyNormals(recs);
+  return { tmax: E.dailyNormals(recs.tmax), tmin: E.dailyNormals(recs.tmin) };
 }
 
 async function show(place) {
@@ -157,10 +164,10 @@ async function show(place) {
   const h = j.hourly;
   const raw = [...E.groupByDay(h.time, h.temperature_2m, h.relative_humidity_2m)]
     .filter(([, v]) => v[0].length >= 20);  // skip a part-day at the edge of the forecast
-  const build = normal => raw.map(([d, v]) => ({ date: d, raw: v, s: E.summarizeDay(...v, normal(d), hilly) }));
+  const build = n => raw.map(([d, v]) => ({ date: d, raw: v, s: E.summarizeDay(...v, n.tmax(d), hilly, n.tmin(d)) }));
   // Show the forecast at once; the 10-year normals can take ~15 s the first time,
   // so they are added in a second pass (IMD departure rule + "vs normal" line).
-  lastDays = build(() => null);
+  lastDays = build({ tmax: () => null, tmin: () => null });
   lastPlace = place;
   // Put the place in the address so the page can be bookmarked or shared.
   const q = new URLSearchParams({ lat: place.lat, lon: place.lon, name: place.label });
@@ -189,6 +196,7 @@ function render() {
       <span class="tt">${d.s.tmax}° / ${d.s.tmin}°</span>
       <span class="dh">${t().dangerHours(d.s.no_hard_work_hours)}</span>
       ${d.s.imd ? `<span class="imd">${t().hw[d.s.imd]}</span>` : ""}
+      ${d.s.warm_night ? `<span class="imd">${t().wn[d.s.warm_night]}</span>` : ""}
     </button>`).join("");
   $("#result").hidden = false;
   detail();
@@ -208,6 +216,7 @@ function detail() {
       <li><b>${L.safer}:</b> ${windows(s.safer_windows)}</li>
       <li><b>${L.hoursDanger}:</b> ${s.no_hard_work_hours}</li>
       <li><b>${L.air}:</b> ${L.max} ${s.tmax}°C, ${L.min} ${s.tmin}°C${s.tmin >= 30 ? L.hotNight : ""}</li>
+      ${s.warm_night ? `<li><b>${L.wn[s.warm_night]}:</b> ${L.wnNote}</li>` : ""}
       ${s.departure != null ? `<li><b>${L.vsNormal}:</b> ${s.departure >= 0 ? "+" : ""}${s.departure}°C${s.imd ? ` · ${L.hw[s.imd]}` : ""}</li>` : ""}
       <li><b>${L.felt}:</b> ${L.upTo} ${s.max_felt}°C</li>
       <li><b>${L.wet}:</b> ${L.upTo} ${s.max_wet_bulb}°C ${L.wetNote}</li>

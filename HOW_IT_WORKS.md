@@ -34,7 +34,7 @@ Learn each item when you hit it in the code. The times assume basic Python and 3
 | 4 | HTTP and JSON APIs: URL query strings, `urllib`, status codes like 429 | All data comes from free APIs | `sources.py` | 2 hours |
 | 5 | Closures (a function that returns a function) | `daily_normals` returns `normal(date)` | `core.py` | 30 min |
 | 6 | `argparse` for command-line tools | The CLI | `cli.py` | 30 min |
-| 7 | pytest: `parametrize`, `monkeypatch`, `approx` | 54 tests | `tests/` | 2 hours |
+| 7 | pytest: `parametrize`, `monkeypatch`, `approx` | 61 tests | `tests/` | 2 hours |
 | 8 | JavaScript: `fetch`, `async/await`, `Map`, template strings, DOM events | The web app | `web/app.js` | 3-4 hours |
 | 9 | `localStorage` (caching in the browser) | Normals are downloaded once per place | `app.js` | 20 min |
 | 10 | GitHub Actions + Pages | Tests run, then the site deploys | `.github/workflows/pages.yml` | 1 hour |
@@ -101,6 +101,7 @@ Go through it function by function:
 - `hour_level(t_c, rh)`: IMD colour band from the felt temperature (0-3), band from wet-bulb (3 if ≥ 31 else 0), take the max.
 - `hard_work_ok(t_c, rh)`: True if felt < 39.4°C and the hour is below orange.
 - `imd_flag(tmax, normal, hilly)`: implements both IMD rules and returns the worse one.
+- `imd_night_flag(tmax, tmin, tmin_normal)`: IMD's warm-night rule. It only counts when the day reached 40°C, then a minimum 4.5-6.4°C above normal is a warm night, and more than that is a very warm night.
 - `_doy(date)` and `daily_normals(records, window=7)`: builds a "normal" for each calendar day. It averages every year's Tmax within ±7 days of that date. Averaging over a window smooths out noise, because 10 years gives only 10 values per exact date but 150 values with a ±7-day window. 29 Feb is folded onto 28 Feb, and the window wraps around New Year.
 - `safer_windows(hours, ok)`: finds continuous runs of daytime hours (05-21) where hard work is OK.
 - `summarize_day(...)`: puts it all together for one day. If IMD's rule fires, the day is at least orange (red for a severe heat wave).
@@ -195,7 +196,6 @@ Benefits: free, no sign-up, works on a cheap phone browser, uses only public dat
 | No sun, wind or work-rate | Use WBGT (Wet Bulb Globe Temperature), the occupational standard. Needs solar radiation and wind, which Open-Meteo has, and a validated WBGT model (e.g. Liljegren) |
 | 10-year reanalysis normals | Use IMD's station normals where available |
 | No coastal rule, rough "hills" test | Add a coastline-distance check and use IMD's sub-division list |
-| No warm-night rule | Add a Tmin normal, same method as Tmax |
 | No user testing | Show it to 5-10 workers or a contractor. Measure whether they understand the levels and whether it changes when they work |
 | No push alerts | A daily SMS or WhatsApp message would reach far more people than a website. It would need a server and a cost plan |
 
@@ -238,7 +238,7 @@ No, and the app says so. It is guidance. IMD is the authority. Forecast grids mi
 ## 15. Exercises to make it truly yours
 
 1. Read every Hindi string in `app.js` aloud. Fix anything that sounds unnatural, then add one more language you know.
-2. Add IMD's warm-night rule using a Tmin normal (copy `daily_normals`).
+2. Check the warm-night flag against IMD's published warm-night days for Delhi in June 2024. Does it miss some, and why?
 3. Add a "work-rate" option (light / heavy) that lowers the safer-hours threshold for heavy work.
 4. Add 3 more validation cities, including a hill town (Shimla) and a coastal one (Mumbai). Does the "hilly" approximation hold?
 5. Find IMD's station normal for one city and compare it with the app's 10-year ERA5 normal. How big is the gap?

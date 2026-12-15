@@ -3,7 +3,7 @@ import pathlib
 
 import pytest
 
-from heatrisk.core import (daily_normals, felt_c, hard_work_ok, heat_index_c, hour_level, imd_flag,
+from heatrisk.core import (daily_normals, felt_c, hard_work_ok, heat_index_c, hour_level, imd_flag, imd_night_flag,
                            safer_windows, summarize_day, wet_bulb_c)
 from heatrisk.sources import group_by_day, parse_nasa_power, parse_open_meteo
 
@@ -138,7 +138,8 @@ def test_vectors_normals():
 
 def test_vectors_day():
     d = VEC["day"]
-    s = summarize_day(d["hours"], d["temps"], d["rhs"], normal_c=d["normal"])
+    s = summarize_day(d["hours"], d["temps"], d["rhs"], normal_c=d["normal"], tmin_normal_c=d["tmin_normal"])
+    assert s["warm_night"] == d["expect"]["warm_night"]
     assert s["departure"] == d["expect"]["departure"]
     exp = d["expect"]
     assert s["level"] == exp["level"] and s["imd"] == exp["imd"]
@@ -155,3 +156,15 @@ def test_geocode_drops_places_outside_india(monkeypatch):
     monkeypatch.setattr(sources, "_get_json", lambda url, timeout=30: seen.setdefault("url", url) and fake)
     assert sources.geocode("Aurangabad")["state"] == "Bihar"
     assert "countryCode=IN" in seen["url"]
+
+
+@pytest.mark.parametrize("tmax, tmin, normal, flag", [
+    (41, 30.0, 25.6, None),               # departure 4.4
+    (41, 30.0, 25.5, "Warm night"),       # 4.5
+    (41, 32.0, 25.6, "Warm night"),       # 6.4
+    (41, 32.0, 25.5, "Very warm night"),  # 6.5
+    (39.9, 35.0, 20.0, None),             # IMD only counts it when the day reached 40 C
+    (45, 35.0, None, None),               # no normal, no verdict
+])
+def test_imd_warm_night_rule(tmax, tmin, normal, flag):
+    assert imd_night_flag(tmax, tmin, normal) == flag

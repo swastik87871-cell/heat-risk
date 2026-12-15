@@ -244,9 +244,11 @@
     true,
     true
    ],
-   "no_hard_work_hours": 8
+   "no_hard_work_hours": 8,
+   "warm_night": "Warm night"
   },
-  "normal": 40.5
+  "normal": 40.5,
+  "tmin_normal": 22.5
  },
  "imd": [
   {
@@ -338,5 +340,37 @@
    "2024-06-15": 27.83,
    "2024-09-01": null
   }
- }
+ },
+ "nights": [
+  {
+   "tmax": 41,
+   "tmin": 30.0,
+   "normal": 25.6,
+   "flag": null
+  },
+  {
+   "tmax": 41,
+   "tmin": 30.0,
+   "normal": 25.5,
+   "flag": "Warm night"
+  },
+  {
+   "tmax": 41,
+   "tmin": 32.0,
+   "normal": 25.5,
+   "flag": "Very warm night"
+  },
+  {
+   "tmax": 39.9,
+   "tmin": 35,
+   "normal": 20,
+   "flag": null
+  },
+  {
+   "tmax": 45,
+   "tmin": 35,
+   "normal": null,
+   "flag": null
+  }
+ ]
 }
