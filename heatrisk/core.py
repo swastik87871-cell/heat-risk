@@ -4,7 +4,9 @@ Sources for every number here are in HOW_IT_WORKS.md.
 """
 import math
 
-LEVELS = ["Low", "Caution", "High", "Danger", "Extreme"]
+# Matches IMD's colour code for its experimental heat index: green, yellow, orange, red.
+LEVELS = ["Low", "Caution", "Danger", "Extreme"]
+DANGER = 2
 
 
 def heat_index_c(t_c, rh):
@@ -40,15 +42,16 @@ def felt_c(t_c, rh):
 
 
 def hour_level(t_c, rh):
-    """0..4 risk level for one hour: the worse of the felt-temperature band and
+    """0..3 risk level for one hour: the worse of the felt-temperature band and
     the wet-bulb band."""
     f = felt_c(t_c, rh)
-    # NWS heat-index bands, converted: 80/90/103/125 F = 26.7/32.2/39.4/51.7 C
-    by_felt = 0 if f < 26.7 else 1 if f < 32.2 else 2 if f < 39.4 else 3 if f < 51.7 else 4
+    # IMD experimental heat-index bands (PIB, 20 Jul 2023): green <35, yellow 36-45,
+    # orange 46-55, red >55 C. IMD's text leaves gaps (35-36 ...), we close them upward.
+    by_felt = 0 if f <= 35 else 1 if f <= 45 else 2 if f <= 55 else 3
     tw = wet_bulb_c(t_c, rh)
     # ~31 C wet-bulb: where young healthy adults lost heat balance in lab tests
     # (Vecellio et al. 2022). Above it we always say Extreme.
-    by_wet = 4 if tw >= 31 else 0
+    by_wet = 3 if tw >= 31 else 0
     return max(by_felt, by_wet)
 
 
@@ -92,15 +95,27 @@ def daily_normals(records, window=7):
     return normal
 
 
-def safer_windows(hours, levels, start=5, end=21, max_level=2):
-    """Contiguous runs of daytime (05-21h) hours below Danger (level <= 2).
-    hours: list of hour-of-day ints, levels: same length. Returns [(from, to_exclusive)]."""
+# NWS "Danger" band starts at a heat index of 103 F (39.4 C): "heat cramps or heat
+# exhaustion likely, heat stroke possible with prolonged exposure and/or physical activity".
+# IMD's colours describe discomfort for the public; for hard physical work we use this
+# stricter line, because the person is generating heat as well as absorbing it.
+WORK_LIMIT_C = 39.4
+
+
+def hard_work_ok(t_c, rh):
+    """Is this hour below the line for heavy outdoor work (in the shade)?"""
+    return felt_c(t_c, rh) < WORK_LIMIT_C and hour_level(t_c, rh) < DANGER
+
+
+def safer_windows(hours, ok, start=5, end=21):
+    """Contiguous runs of daytime (05-21h) hours where ok[i] is True.
+    Returns [(from, to_exclusive)]."""
     out, run = [], None
-    for h, lv in zip(hours, levels):
-        ok = start <= h < end and lv <= max_level
-        if ok and run is None:
+    for h, good in zip(hours, ok):
+        good = good and start <= h < end
+        if good and run is None:
             run = [h, h + 1]
-        elif ok:
+        elif good:
             run[1] = h + 1
         elif run:
             out.append(tuple(run))
@@ -116,11 +131,12 @@ def summarize_day(hours, temps, rhs, normal_c=None, hilly=False):
     if not (len(hours) == len(temps) == len(rhs)) or not hours:
         raise ValueError("need equal-length, non-empty hourly lists")
     levels = [hour_level(t, r) for t, r in zip(temps, rhs)]
+    work_ok = [hard_work_ok(t, r) for t, r in zip(temps, rhs)]
     tmax = max(temps)
     peak = max(levels)
     imd = imd_flag(tmax, normal_c, hilly)
     if imd:  # an official IMD heat wave is never shown as less than Danger
-        peak = max(peak, 4 if imd.startswith("Severe") else 3)
+        peak = max(peak, 3 if imd.startswith("Severe") else DANGER)
     return {
         "tmax": round(tmax, 1),
         "tmin": round(min(temps), 1),
@@ -130,7 +146,9 @@ def summarize_day(hours, temps, rhs, normal_c=None, hilly=False):
         "level_name": LEVELS[peak],
         "imd": imd,
         "departure": None if normal_c is None else round(tmax - normal_c, 1),
-        "danger_hours": sum(lv >= 3 for lv in levels),
-        "safer_windows": safer_windows(hours, levels),
+        "danger_hours": sum(lv >= DANGER for lv in levels),
+        "no_hard_work_hours": work_ok.count(False),
+        "safer_windows": safer_windows(hours, work_ok),
         "hourly_levels": levels,
+        "hourly_work_ok": work_ok,
     }

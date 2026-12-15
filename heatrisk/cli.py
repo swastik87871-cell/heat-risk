@@ -37,12 +37,12 @@ def main(argv=None):
     except Exception as e:  # still useful without normals: IMD's absolute rule applies
         print(f"(could not load normal temperatures: {e}; using IMD's 45/47 C rule only)\n")
         normal = lambda d: None
-    print(f"{'date':<11}{'level':<9}{'Tmax':>6}{'Tmin':>6}{'felt':>6}{'wetbulb':>9}  {'vs normal':>10}  {'IMD':<17}safer outdoor hours")
     try:
         days = forecast(p["lat"], p["lon"])
     except OSError as e:  # urllib errors (network, 429 rate limit) are OSErrors
         print(f"Could not download the forecast: {e}. Try again in a minute.", file=sys.stderr)
         return 1
+    print(f"{'date':<11}{'level':<9}{'Tmax':>6}{'Tmin':>6}{'felt':>6}{'wetbulb':>9}  {'vs normal':>10}  {'IMD':<17}safer hours for hard work")
     for day, (h, t, rh) in days.items():
         s = summarize_day(h, t, rh, normal_c=normal(day))
         dep = "-" if s["departure"] is None else f"{s['departure']:+}"

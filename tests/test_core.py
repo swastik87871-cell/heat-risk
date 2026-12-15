@@ -3,7 +3,7 @@ import pathlib
 
 import pytest
 
-from heatrisk.core import (daily_normals, felt_c, heat_index_c, hour_level, imd_flag,
+from heatrisk.core import (daily_normals, felt_c, hard_work_ok, heat_index_c, hour_level, imd_flag,
                            safer_windows, summarize_day, wet_bulb_c)
 from heatrisk.sources import group_by_day, parse_nasa_power, parse_open_meteo
 
@@ -30,12 +30,12 @@ def test_wet_bulb_matches_stull_paper_example():
 def test_dry_heat_is_never_felt_below_air_temperature():
     assert heat_index_c(48, 10) < 48  # the regression under-reads dry heat...
     assert felt_c(48, 10) == 48       # ...so we floor it at air temperature
-    assert hour_level(48, 10) == 3
+    assert hour_level(48, 10) == 2       # 46-55 C felt = IMD orange
 
 
 def test_humid_heat_above_31_wet_bulb_is_extreme():
     assert wet_bulb_c(36, 75) >= 31
-    assert hour_level(36, 75) == 4
+    assert hour_level(36, 75) == 3
 
 
 @pytest.mark.parametrize("tmax, flag", [(44.9, None), (45, "Heat wave"), (47, "Severe heat wave")])
@@ -68,15 +68,30 @@ def test_daily_normals_window_and_leap_day():
     assert daily_normals({"2001-12-31": 10.0}, window=1)("2024-01-01") == 10.0  # wraps the year
 
 
-def test_safer_windows_skip_night_and_danger():
+def test_safer_windows_skip_night_and_unsafe_hours():
     hours = list(range(24))
-    levels = [0] * 9 + [3] * 9 + [2] * 6  # danger 09-18
-    assert safer_windows(hours, levels) == [(5, 9), (18, 21)]
+    ok = [True] * 9 + [False] * 9 + [True] * 6  # unsafe 09-18
+    assert safer_windows(hours, ok) == [(5, 9), (18, 21)]
+
+
+def test_hard_work_line_is_stricter_than_the_day_colour():
+    # 44 C dry: IMD colour is only yellow (Caution), but too hot for heavy work
+    assert hour_level(44, 10) == 1
+    assert not hard_work_ok(44, 10)
+    assert hard_work_ok(33, 30)
+
+
+@pytest.mark.parametrize("felt_c_value, level", [(35, 0), (35.1, 1), (45, 1), (45.1, 2), (55, 2), (55.1, 3)])
+def test_imd_heat_index_bands(felt_c_value, level):
+    # dry air (RH 5%): felt = air temperature, so this checks the band edges directly;
+    # wet-bulb stays far below 31 C here
+    assert felt_c(felt_c_value, 5) == felt_c_value
+    assert hour_level(felt_c_value, 5) == level
 
 
 def test_imd_day_is_at_least_danger():
     s = summarize_day([12], [45.2], [5])
-    assert s["imd"] == "Heat wave" and s["level"] >= 3
+    assert s["imd"] == "Heat wave" and s["level"] >= 2
 
 
 def test_summarize_rejects_bad_input():
@@ -128,4 +143,5 @@ def test_vectors_day():
     exp = d["expect"]
     assert s["level"] == exp["level"] and s["imd"] == exp["imd"]
     assert s["danger_hours"] == exp["danger_hours"] and s["hourly_levels"] == exp["hourly_levels"]
+    assert s["hourly_work_ok"] == exp["hourly_work_ok"] and s["no_hard_work_hours"] == exp["no_hard_work_hours"]
     assert [list(w) for w in s["safer_windows"]] == exp["safer_windows"]

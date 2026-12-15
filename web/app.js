@@ -7,13 +7,12 @@ const T = {
     title: "Heat Risk India",
     sub: "A 7-day heat-stress outlook for any town in India, with the hours when outdoor work is safer. It counts humidity, not just temperature.",
     placeLabel: "Town or city", placeholder: "e.g. Nagpur, Banda, Chennai", check: "Check", locate: "Use my location",
-    levels: ["Low", "Caution", "High", "Danger", "Extreme"],
+    levels: ["Low (green)", "Caution (yellow)", "Danger (orange)", "Extreme (red)"],
     advice: [
-      "Normal conditions. Usual care.",
-      "Tiredness is possible with long exposure. Drink water regularly.",
-      "Heat exhaustion is possible with long exposure or hard work. Take shade breaks and drink water every 15-20 minutes, even if not thirsty.",
-      "Heat cramps and exhaustion are likely, heatstroke is possible. Avoid hard outdoor work in the red hours. Stay out of direct sun around 12-3 pm.",
-      "Heatstroke is likely with exposure. Stay in the coolest place you can. Check on elderly neighbours, children and sick people twice a day.",
+      "Normal conditions. Drink water as usual.",
+      "Long hours in the heat or hard work can cause heat exhaustion. Drink water every 15-20 minutes even if not thirsty, rest in shade, and do the hardest work in the safer hours.",
+      "Heat exhaustion is likely and heatstroke is possible. Avoid hard outdoor work outside the safer hours. Stay out of direct sun from 12 to 3 pm.",
+      "Heatstroke is likely with any long exposure. Stay in the coolest place you can. Check on elderly neighbours, children and sick people twice a day.",
     ],
     hw: { "Heat wave": "Heat wave (IMD rule)", "Severe heat wave": "Severe heat wave (IMD rule)" },
     legendH: "What the levels mean",
@@ -26,13 +25,14 @@ const T = {
     noNormals: "Could not load normal temperatures, so only IMD's 45°C / 47°C rule is used.",
     notFound: n => `Could not find "${n}" in India. Try the district name.`,
     pick: "Several places match. Pick one:",
-    dangerHours: n => n ? `${n} h at Danger+` : "no Danger hours",
-    safer: "Safer hours outdoors (05-21h, below Danger)", none: "none in daytime",
-    hoursDanger: "Hours at Danger or worse", air: "Air temperature", max: "max", min: "min",
+    dangerHours: n => n ? `${n} h too hot for hard work` : "OK for hard work",
+    safer: "Safer hours for hard outdoor work (05-21h)", none: "none in daytime",
+    hoursDanger: "Hours too hot for hard outdoor work", air: "Air temperature", max: "max", min: "min",
     hotNight: " (hot night: the body gets little chance to recover)",
     vsNormal: "Compared with normal for this date", felt: "Feels like (heat index)", upTo: "up to",
     wet: "Wet-bulb temperature", wetNote: "(sweat stops cooling you well as this nears 31°C)",
-    strip: "Each box is one hour (local time). Hover or long-press for details.",
+    strip: "Each box is one hour (local time), coloured by level. Boxes marked ✕ are too hot for hard outdoor work. Hover or long-press for details.",
+    workNo: "too hot for hard work",
     yourLoc: "Your location", noGeo: "Location is not available in this browser.", finding: "Finding your location...",
     geoDenied: "Location permission was denied. Type a town name instead.",
     netErr: "Could not reach the weather service. Check your internet and try again.",
@@ -42,13 +42,12 @@ const T = {
     title: "हीट रिस्क इंडिया",
     sub: "भारत के किसी भी शहर या कस्बे के लिए अगले 7 दिन का गर्मी-खतरा अनुमान, और वे घंटे जब बाहर काम करना कम खतरनाक है। इसमें सिर्फ तापमान नहीं, नमी (ह्यूमिडिटी) भी गिनी जाती है।",
     placeLabel: "शहर या कस्बा", placeholder: "जैसे Nagpur, Banda, Chennai", check: "देखें", locate: "मेरी लोकेशन",
-    levels: ["कम", "सावधान", "ज़्यादा", "खतरा", "अत्यधिक खतरा"],
+    levels: ["सामान्य (हरा)", "सावधान (पीला)", "खतरा (नारंगी)", "अत्यधिक खतरा (लाल)"],
     advice: [
-      "सामान्य हालात। आम सावधानी रखें।",
-      "देर तक धूप-गर्मी में रहने से थकान हो सकती है। पानी पीते रहें।",
-      "देर तक गर्मी में रहने या भारी काम से लू लग सकती है। छाँव में आराम करें और हर 15-20 मिनट में पानी पिएँ, प्यास न लगे तब भी।",
-      "ऐंठन और लू लगना आम है, हीटस्ट्रोक हो सकता है। लाल घंटों में भारी बाहरी काम न करें। दोपहर 12 से 3 बजे सीधी धूप से बचें।",
-      "गर्मी में रहने पर हीटस्ट्रोक की पूरी आशंका है। सबसे ठंडी जगह पर रहें। बुज़ुर्गों, बच्चों और बीमार लोगों का दिन में दो बार हाल पूछें।",
+      "सामान्य हालात। आम दिनों की तरह पानी पीते रहें।",
+      "देर तक गर्मी में रहने या भारी काम से लू लग सकती है। प्यास न लगे तब भी हर 15-20 मिनट में पानी पिएँ, छाँव में आराम करें, और सबसे भारी काम सुरक्षित घंटों में करें।",
+      "लू लगना आम है और हीटस्ट्रोक हो सकता है। सुरक्षित घंटों के बाहर भारी बाहरी काम न करें। दोपहर 12 से 3 बजे सीधी धूप से बचें।",
+      "ज़रा देर भी गर्मी में रहने पर हीटस्ट्रोक की पूरी आशंका है। सबसे ठंडी जगह पर रहें। बुज़ुर्गों, बच्चों और बीमार लोगों का दिन में दो बार हाल पूछें।",
     ],
     hw: { "Heat wave": "लू (IMD नियम)", "Severe heat wave": "भीषण लू (IMD नियम)" },
     legendH: "स्तरों का मतलब",
@@ -61,13 +60,14 @@ const T = {
     noNormals: "सामान्य तापमान लोड नहीं हो सका, इसलिए सिर्फ IMD का 45°C / 47°C वाला नियम लगाया गया है।",
     notFound: n => `भारत में "${n}" नहीं मिला। ज़िले का नाम अंग्रेज़ी में लिखकर देखें।`,
     pick: "कई जगहें मिलीं। एक चुनें:",
-    dangerHours: n => n ? `${n} घंटे खतरा+` : "कोई खतरे वाला घंटा नहीं",
-    safer: "बाहर काम के लिए कम खतरनाक घंटे (सुबह 5 से रात 9, खतरे से नीचे)", none: "दिन में कोई नहीं",
-    hoursDanger: "खतरा या उससे ज़्यादा वाले घंटे", air: "हवा का तापमान", max: "अधिकतम", min: "न्यूनतम",
+    dangerHours: n => n ? `${n} घंटे भारी काम के लिए बहुत गर्म` : "भारी काम ठीक",
+    safer: "भारी बाहरी काम के लिए सुरक्षित घंटे (सुबह 5 से रात 9)", none: "दिन में कोई नहीं",
+    hoursDanger: "भारी बाहरी काम के लिए बहुत गर्म घंटे", air: "हवा का तापमान", max: "अधिकतम", min: "न्यूनतम",
     hotNight: " (गर्म रात: शरीर को आराम का मौका कम मिलता है)",
     vsNormal: "इस तारीख के सामान्य तापमान से तुलना", felt: "महसूस होने वाला तापमान (हीट इंडेक्स)", upTo: "",
     wet: "वेट-बल्ब तापमान", wetNote: "(31°C के पास पहुँचने पर पसीना ठीक से ठंडक नहीं देता)",
-    strip: "हर डिब्बा एक घंटा है (स्थानीय समय)। जानकारी के लिए उस पर उँगली रखें।",
+    strip: "हर डिब्बा एक घंटा है (स्थानीय समय), रंग स्तर बताता है। ✕ वाले घंटे भारी बाहरी काम के लिए बहुत गर्म हैं। जानकारी के लिए उँगली रखें।",
+    workNo: "भारी काम के लिए बहुत गर्म",
     yourLoc: "आपकी लोकेशन", noGeo: "इस ब्राउज़र में लोकेशन उपलब्ध नहीं है।", finding: "आपकी लोकेशन ढूँढ रहे हैं...",
     geoDenied: "लोकेशन की अनुमति नहीं मिली। शहर का नाम लिखें।",
     netErr: "मौसम सेवा से संपर्क नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें।",
@@ -164,7 +164,7 @@ function render() {
       <span class="dn">${dayName(d.date)}</span>
       <span class="lv">${t().levels[d.s.level]}</span>
       <span class="tt">${d.s.tmax}° / ${d.s.tmin}°</span>
-      <span class="dh">${t().dangerHours(d.s.danger_hours)}</span>
+      <span class="dh">${t().dangerHours(d.s.no_hard_work_hours)}</span>
       ${d.s.imd ? `<span class="imd">${t().hw[d.s.imd]}</span>` : ""}
     </button>`).join("");
   $("#result").hidden = false;
@@ -183,14 +183,17 @@ function detail() {
     <p class="advice">${L.advice[s.level]}</p>
     <ul class="facts">
       <li><b>${L.safer}:</b> ${windows(s.safer_windows)}</li>
-      <li><b>${L.hoursDanger}:</b> ${s.danger_hours}</li>
+      <li><b>${L.hoursDanger}:</b> ${s.no_hard_work_hours}</li>
       <li><b>${L.air}:</b> ${L.max} ${s.tmax}°C, ${L.min} ${s.tmin}°C${s.tmin >= 30 ? L.hotNight : ""}</li>
-      ${s.departure != null ? `<li><b>${L.vsNormal}:</b> ${s.departure >= 0 ? "+" : ""}${s.departure}°C${s.imd ? ` (${L.hw[s.imd]})` : ""}</li>` : ""}
+      ${s.departure != null ? `<li><b>${L.vsNormal}:</b> ${s.departure >= 0 ? "+" : ""}${s.departure}°C${s.imd ? ` · ${L.hw[s.imd]}` : ""}</li>` : ""}
       <li><b>${L.felt}:</b> ${L.upTo} ${s.max_felt}°C</li>
       <li><b>${L.wet}:</b> ${L.upTo} ${s.max_wet_bulb}°C ${L.wetNote}</li>
     </ul>
     <div class="strip" role="img" aria-label="${L.strip}">
-      ${hours.map((hr, i) => `<div class="cell l${s.hourly_levels[i]}" title="${hh(hr)} ${temps[i]}°C, ${rhs[i]}% RH: ${L.levels[s.hourly_levels[i]]}"><span>${hr}</span></div>`).join("")}
+      ${hours.map((hr, i) => {
+        const ok = s.hourly_work_ok[i];
+        return `<div class="cell l${s.hourly_levels[i]}${ok ? "" : " nowork"}" title="${hh(hr)} ${temps[i]}°C, ${rhs[i]}% RH: ${L.levels[s.hourly_levels[i]]}${ok ? "" : `, ${L.workNo}`}">${ok ? "" : "<b>✕</b>"}<span>${hr}</span></div>`;
+      }).join("")}
     </div>
     <p class="note">${L.strip}</p>`;
 }

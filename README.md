@@ -26,11 +26,11 @@ Type a town (or use your location). For each of the next 7 days you get:
 
 | Output | Why it matters |
 |---|---|
-| **Risk level** (Low / Caution / High / Danger / Extreme) | One clear word, based on the heat index and wet-bulb temperature, never lower than IMD's heat-wave rule |
-| **Safer outdoor hours** (05:00-21:00, below Danger) | The practical answer for anyone who must work outside |
-| **Hours at Danger or worse** | Shows how long the dangerous part of the day lasts, not just that it exists |
+| **Risk level** in IMD's own colours: Low (green), Caution (yellow), Danger (orange), Extreme (red) | One clear word, on the same colour scale Indians already see in IMD warnings |
+| **Safer hours for hard outdoor work** (05:00-21:00) | The practical answer for anyone who must work outside. This uses a stricter line than the day colour |
+| **Hours too hot for hard work** | Shows how long the dangerous part of the day lasts, not just that it exists |
 | **Compared with normal** | IMD's own departure-from-normal rule: is this heat unusual for *this* place? |
-| **Hourly colour strip** | See the whole day at a glance |
+| **Hourly colour strip** with ✕ on hours too hot for hard work | See the whole day at a glance |
 | Advice, heatstroke warning signs, who is most at risk | What to actually do, and **108 / 112** for emergencies |
 | **English / हिंदी** switch, works on phones | The people most at risk often don't read English |
 | Pick-a-place list when names repeat | "Aurangabad" exists in two states. The app lets you choose instead of guessing |
@@ -47,11 +47,12 @@ date       level      Tmax  Tmin  felt  wetbulb   vs normal  IMD              sa
 ## How it decides (short version)
 
 For every hour:
-1. **Heat index** (US National Weather Service formula): how hot it *feels*, given humidity.
+1. **Heat index** (the US National Weather Service formula, which IMD also uses): how hot it *feels*, given humidity.
 2. **Wet-bulb temperature** (Stull 2011 formula): how well sweat can cool you.
-3. Level = the worse of the heat-index band and the wet-bulb band (≥ 31°C wet-bulb is always Extreme).
+3. **Colour** = IMD's experimental heat-index bands: green ≤ 35°C, yellow 36-45, orange 46-55, red > 55 ([PIB, 2023](https://www.pib.gov.in/PressReleasePage.aspx?PRID=1941012)). A wet-bulb of 31°C or more is always red.
+4. **Hard outdoor work** is flagged as too hot once the heat index reaches 39.4°C (103°F). That is where the NWS says heat exhaustion is likely "with prolonged exposure and/or physical activity". It is stricter than the colour, because a working body makes its own heat too.
 
-For each day, it also applies the **IMD heat-wave rule**. If IMD's rule says heat wave, the day is shown as at least Danger, and a severe heat wave as Extreme.
+For each day, it also applies the **IMD heat-wave rules**. If IMD's rule says heat wave, the day is at least orange, and a severe heat wave is red.
 
 Full details, sources and design choices are in [HOW_IT_WORKS.md](HOW_IT_WORKS.md).
 
@@ -59,20 +60,20 @@ Full details, sources and design choices are in [HOW_IT_WORKS.md](HOW_IT_WORKS.m
 
 `python -m scripts.validate` runs the rules over 91 real summer days per city, using NASA POWER hourly data. Full table: [VALIDATION.md](VALIDATION.md).
 
-| Place and period | Days rated Danger or Extreme | IMD-rule heat-wave days | Hottest day in the data |
-|---|---|---|---|
-| Delhi, Apr-Jun 2024 | 71 / 91 | 29 | 28 May (48.5°C) |
-| Nagpur, Apr-Jun 2024 | 70 / 91 | 8 | 28 May (47.6°C) |
-| Vijayawada, Apr-Jun 2015 ([the deadly 2015 heat wave](https://en.wikipedia.org/wiki/2015_Indian_heat_wave)) | 65 / 91 | 7 | 20 May (48.1°C) |
-| Kolkata, Apr-Jun 2024 (humid heat) | 81 / 91 | 12 | 30 Apr (46.9°C) |
-| Chennai, Apr-Jun 2024 (coastal, humid) | 65 / 91 | 1 | 1 May (41.1°C) |
-| Bengaluru, Apr-Jun 2024 (mild control) | 11 / 91 | 3 | 30 Apr (40.8°C) |
+| Place and period | Days orange or red | IMD-rule heat-wave days | Median hours/day too hot for hard work | Hottest day in the data |
+|---|---|---|---|---|
+| Delhi, Apr-Jun 2024 | 36 / 91 | 29 | 9 | 28 May (48.5°C) |
+| Nagpur, Apr-Jun 2024 | 11 / 91 | 8 | 7 | 28 May (47.6°C) |
+| Vijayawada, Apr-Jun 2015 ([the deadly 2015 heat wave](https://en.wikipedia.org/wiki/2015_Indian_heat_wave)) | 8 / 91 | 7 | 5 | 20 May (48.1°C) |
+| Kolkata, Apr-Jun 2024 (humid heat) | 23 / 91 | 12 | 8 | 30 Apr (46.9°C) |
+| Chennai, Apr-Jun 2024 (coastal, humid) | 8 / 91 | 1 | 4 | 1 May (41.1°C) |
+| Bengaluru, Apr-Jun 2024 (mild control) | 3 / 91 | 3 | 0 | 30 Apr (40.8°C) |
 
 What this shows, honestly:
-- **It does separate places.** Bengaluru, the mild control, gets Danger on 11 days. The plains cities get it on 65-81 days.
+- **It separates places and days.** Bengaluru, the mild control, has 0 hours too hot for hard work on a typical day. Delhi has 9. The orange and red days cluster in the real heat-wave spells.
 - **The hottest days line up with the real events.** Delhi's peak is 28-29 May 2024, when Safdarjung set a 79-year record of 46.8°C ([ThePrint](https://theprint.in/india/delhi-records-max-temp-of-46-8-deg-c-highest-in-79-years/2107342/)). Kolkata's peak is 30 April 2024, its hottest day in about 50 years ([Deccan Herald](https://www.deccanherald.com/india/west-bengal/at-43-degrees-celsius-kolkata-records-highest-temperature-in-50-years-3002117)).
 - **The history data runs hot.** NASA's grid says Kolkata hit 46.9°C, but the official station recorded 43.0°C (+3.9°C). For Delhi on 29 May it says 48.1°C against Safdarjung's 46.8°C (+1.3°C). That is why I don't treat it as ground truth. It is also why IMD's departure rule matters: compared with its *own* normal, a model's bias mostly cancels out.
-- **"Danger" is common in an Indian summer.** By the US weather service's own scale, most summer afternoons on the plains really are in the Danger band. So a day-level warning alone would cause alert fatigue. That is why the app leads with *safer hours* and *how many hours* are dangerous. Those numbers still change a lot from day to day when the level doesn't.
+- **I changed the scale because of this validation.** Version 1 used the US weather service's 5 bands. On those, Delhi was "Danger" on **71 of 91 days**, and even Chennai in December came out as "High". A warning that is always on gets ignored (alert fatigue). With IMD's Indian bands, Delhi's orange/red days fell to 36, and every record day stayed red. The *work* advice kept the stricter US line, because that one is about physical labour, not general discomfort.
 
 ## Limits (read these)
 
@@ -102,9 +103,10 @@ Or download a tagged version from the [Releases page](https://github.com/swastik
 Use the rules in your own code:
 
 ```python
-from heatrisk import heat_index_c, wet_bulb_c, hour_level, imd_flag, LEVELS
+from heatrisk import heat_index_c, wet_bulb_c, hour_level, hard_work_ok, imd_flag, LEVELS
 
 LEVELS[hour_level(36, 75)]          # 'Extreme'  (36 C, 75% humidity: wet-bulb above 31 C)
+hard_work_ok(44, 10)                # False      (only yellow, but too hot for heavy work)
 round(heat_index_c(40, 40), 1)      # 48.3       feels-like temperature in C
 imd_flag(44.0, normal_c=38.0)       # 'Heat wave' (6.0 C above normal)
 ```
@@ -114,7 +116,7 @@ imd_flag(44.0, normal_c=38.0)       # 'Heat wave' (6.0 C above normal)
 ```bash
 git clone https://github.com/swastik87871-cell/heat-risk && cd heat-risk
 pip install -e ".[test]"
-python -m pytest -q                  # 47 Python tests
+python -m pytest -q                  # 54 Python tests
 node --test tests/engine.test.js     # the JS engine gives the same answers as Python
 python -m scripts.validate           # rebuild VALIDATION.md (uses cached data in data/)
 ```

@@ -1,6 +1,7 @@
 // Browser port of heatrisk/core.py. Same rules; tests/vectors.json keeps them in step.
 (function (root) {
-  const LEVELS = ["Low", "Caution", "High", "Danger", "Extreme"];
+  const LEVELS = ["Low", "Caution", "Danger", "Extreme"];  // IMD colours: green, yellow, orange, red
+  const DANGER = 2;
 
   function heatIndexC(tC, rh) {
     const t = tC * 9 / 5 + 32;
@@ -27,8 +28,8 @@
 
   function hourLevel(t, rh) {
     const f = feltC(t, rh);
-    const byFelt = f < 26.7 ? 0 : f < 32.2 ? 1 : f < 39.4 ? 2 : f < 51.7 ? 3 : 4;
-    const byWet = wetBulbC(t, rh) >= 31 ? 4 : 0;
+    const byFelt = f <= 35 ? 0 : f <= 45 ? 1 : f <= 55 ? 2 : 3;  // IMD heat-index bands
+    const byWet = wetBulbC(t, rh) >= 31 ? 3 : 0;
     return Math.max(byFelt, byWet);
   }
 
@@ -61,12 +62,16 @@
     };
   }
 
-  function saferWindows(hours, levels, start = 5, end = 21, maxLevel = 2) {
+  // NWS "Danger" starts at heat index 103 F (39.4 C); stricter line for hard physical work.
+  const WORK_LIMIT_C = 39.4;
+  const hardWorkOk = (t, rh) => feltC(t, rh) < WORK_LIMIT_C && hourLevel(t, rh) < DANGER;
+
+  function saferWindows(hours, ok, start = 5, end = 21) {
     const out = []; let run = null;
     hours.forEach((h, i) => {
-      const ok = h >= start && h < end && levels[i] <= maxLevel;
-      if (ok && !run) run = [h, h + 1];
-      else if (ok) run[1] = h + 1;
+      const good = ok[i] && h >= start && h < end;
+      if (good && !run) run = [h, h + 1];
+      else if (good) run[1] = h + 1;
       else if (run) { out.push(run); run = null; }
     });
     if (run) out.push(run);
@@ -79,19 +84,22 @@
     if (!hours.length || hours.length !== temps.length || temps.length !== rhs.length)
       throw new Error("need equal-length, non-empty hourly lists");
     const levels = temps.map((t, i) => hourLevel(t, rhs[i]));
+    const workOk = temps.map((t, i) => hardWorkOk(t, rhs[i]));
     const tmax = Math.max(...temps);
     let peak = Math.max(...levels);
     const imd = imdFlag(tmax, normal, hilly);
-    if (imd) peak = Math.max(peak, imd.startsWith("Severe") ? 4 : 3);
+    if (imd) peak = Math.max(peak, imd.startsWith("Severe") ? 3 : DANGER);
     return {
       tmax: r1(tmax), tmin: r1(Math.min(...temps)),
       max_felt: r1(Math.max(...temps.map((t, i) => feltC(t, rhs[i])))),
       max_wet_bulb: r1(Math.max(...temps.map((t, i) => wetBulbC(t, rhs[i])))),
       level: peak, level_name: LEVELS[peak], imd,
       departure: normal == null ? null : r1(tmax - normal),
-      danger_hours: levels.filter(l => l >= 3).length,
-      safer_windows: saferWindows(hours, levels),
+      danger_hours: levels.filter(l => l >= DANGER).length,
+      no_hard_work_hours: workOk.filter(x => !x).length,
+      safer_windows: saferWindows(hours, workOk),
       hourly_levels: levels,
+      hourly_work_ok: workOk,
     };
   }
 
@@ -107,6 +115,6 @@
     return days;
   }
 
-  const api = { LEVELS, heatIndexC, wetBulbC, feltC, hourLevel, imdFlag, dailyNormals, saferWindows, summarizeDay, groupByDay };
+  const api = { LEVELS, heatIndexC, wetBulbC, feltC, hourLevel, hardWorkOk, imdFlag, dailyNormals, saferWindows, summarizeDay, groupByDay };
   if (typeof module !== "undefined") module.exports = api; else root.HeatEngine = api;
 })(this);
