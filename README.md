@@ -98,7 +98,7 @@ heat-risk --lat 26.45 --lon 80.33    # any point
 python -m heatrisk Jaipur            # same thing
 ```
 
-Or download a tagged version from the [Releases page](https://github.com/swastik87871-cell/heat-risk/releases) and run `pip install heat-risk-india-1.0.0.tar.gz`.
+Or download a tagged version from the [Releases page](https://github.com/swastik87871-cell/heat-risk/releases) and run `pip install heat_risk_india-1.0.0-py3-none-any.whl`.
 
 Use the rules in your own code:
 
