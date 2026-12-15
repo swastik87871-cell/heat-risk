@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "heat-risk-india"
+version = "1.0.0"
+description = "7-day heat-stress outlook for India: heat index, wet-bulb, IMD heat-wave rules, safer outdoor hours"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Swastik Sharma" }]
+dependencies = []  # standard library only
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+heat-risk = "heatrisk.cli:main"
+
+[project.urls]
+Homepage = "https://swastik87871-cell.github.io/heat-risk/"
+Source = "https://github.com/swastik87871-cell/heat-risk"
+
+[tool.setuptools]
+packages = ["heatrisk"]
