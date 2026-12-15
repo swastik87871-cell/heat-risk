@@ -141,21 +141,27 @@ async function show(place) {
   const j = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}` +
     "&hourly=temperature_2m,relative_humidity_2m&forecast_days=7&timezone=auto");
   const hilly = j.elevation >= 1000;  // rough stand-in for IMD's "hilly regions"
-  let normal = () => null, note = "";
-  try {
-    status(t().loadingNormals);
-    normal = await normalsFor(place.lat, place.lon);
-  } catch (_) {
-    note = "noNormals";
-  }
   const h = j.hourly;
-  lastDays = [...E.groupByDay(h.time, h.temperature_2m, h.relative_humidity_2m)]
-    .filter(([, v]) => v[0].length >= 20)  // skip a part-day at the edge of the forecast
-    .map(([d, v]) => ({ date: d, raw: v, s: E.summarizeDay(...v, normal(d), hilly) }));
+  const raw = [...E.groupByDay(h.time, h.temperature_2m, h.relative_humidity_2m)]
+    .filter(([, v]) => v[0].length >= 20);  // skip a part-day at the edge of the forecast
+  const build = normal => raw.map(([d, v]) => ({ date: d, raw: v, s: E.summarizeDay(...v, normal(d), hilly) }));
+  // Show the forecast at once; the 10-year normals can take ~15 s the first time,
+  // so they are added in a second pass (IMD departure rule + "vs normal" line).
+  lastDays = build(() => null);
   lastPlace = place;
   selected = 0;
   render();
-  status(note ? t()[note] : "");
+  status(t().loadingNormals);
+  const token = place;  // ignore a slow answer if the person has searched again meanwhile
+  try {
+    const normal = await normalsFor(place.lat, place.lon);
+    if (lastPlace !== token) return;
+    lastDays = build(normal);
+    render();
+    status("");
+  } catch (_) {
+    if (lastPlace === token) status(t().noNormals);
+  }
 }
 
 function render() {
