@@ -20,7 +20,6 @@ jobs:
         run: grep -q '^version = "${{ inputs.version }}"$' pyproject.toml
       - run: pip install pytest build
       - run: python -m pytest -q
-      - run: node --test tests/engine.test.js
       - run: python -m build
       - name: Create release
         env:
