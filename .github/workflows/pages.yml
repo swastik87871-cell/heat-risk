@@ -1,0 +1,31 @@
+# On every push to main: run Python + JS tests, then publish web/ to GitHub Pages.
+name: test-and-deploy
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - run: pip install pytest
+      - run: python -m pytest -q
+      - run: node --test tests/engine.test.js  # runner image ships Node
+  deploy:
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: web }
+      - id: d
+        uses: actions/deploy-pages@v5

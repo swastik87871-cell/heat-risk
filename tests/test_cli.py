@@ -1,4 +1,4 @@
-import cli
+from heatrisk import cli
 
 
 def test_cli_prints_a_row_per_day(monkeypatch, capsys):

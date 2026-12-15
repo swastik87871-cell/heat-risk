@@ -1,7 +1,7 @@
 """Heat Risk India: 7-day heat-stress outlook for any Indian place.
 
-    python cli.py Nagpur
-    python cli.py --lat 26.45 --lon 80.33
+    heat-risk Nagpur          (or: python -m heatrisk Nagpur)
+    heat-risk --lat 26.45 --lon 80.33
 """
 import argparse
 import sys
