@@ -135,6 +135,7 @@ Go through it function by function:
   3. Gets the normals: from `localStorage` if cached, otherwise from the archive API.
   4. Summarises each day.
   5. Draws the day cards, the detail panel and the 24-hour colour strip.
+- **Offline:** `sw.js` is a service worker that keeps a copy of the app's own files. `app.js` saves the last forecast in `localStorage`, and if the network fails it shows that forecast with a clear "saved on ..." note. `manifest.webmanifest` lets people add it to the home screen like an app.
 - There is **no server**. The browser calls the free APIs directly (they allow it with CORS headers). So hosting is free on GitHub Pages, and it can't go down because of your server.
 - Accessibility: every colour also has a text label, the buttons have `aria-label`s, the status line uses `aria-live`, and the colours were darkened so white text has enough contrast.
 
