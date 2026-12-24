@@ -173,7 +173,7 @@ What it does **not** prove: that the app reduces harm. Only a real user study co
 
 Benefits: free, no dependencies, no API key, uses only public data, and is honest about its limits. Other developers can build apps, SMS alerts or dashboards on top of it.
 
-The honest catch: as a package, it reaches developers, not the workers in the table above. Someone still has to build the layer that reaches them.
+The honest catch: the website reaches people who have a smartphone and go looking for it. Many of the workers in the table above won't, and nobody has tested it with them yet.
 
 ---
 
@@ -181,7 +181,7 @@ The honest catch: as a package, it reaches developers, not the workers in the ta
 
 | Weakness | Fix |
 |---|---|
-| Command line only: people most at risk can't use it | Build a phone app, SMS or WhatsApp service on top of the package, in Indian languages checked by native speakers |
+| The website needs a smartphone and internet | Add SMS or WhatsApp alerts on top of the package, in Indian languages checked by native speakers |
 | No sun, wind or work-rate | Use WBGT (Wet Bulb Globe Temperature), the occupational standard. Needs solar radiation and wind, which Open-Meteo has, and a validated WBGT model (e.g. Liljegren) |
 | 10-year reanalysis normals | Use IMD's station normals where available |
 | No coastal rule, rough "hills" test | Add a coastline-distance check and use IMD's sub-division list |

@@ -1,7 +1,8 @@
 # Changelog
 
 ## Unreleased
-- Removed the website (GitHub Pages site, `web/`, the daily all-India snapshot and the JS engine). Heat Risk India is now the Python package and CLI only; earlier releases' notes below describe the site as it was.
+- The website is back, without the daily all-India table.
+- Website fixes: switching language no longer reloads the forecast, "Use my location" is rounded to about 1 km so shared links don't show a home, and saved normals take far less storage.
 
 ## 1.1.0 (2026-12-15)
 - IMD warm-night rule (Python, web, validation).

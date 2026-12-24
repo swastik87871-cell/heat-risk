@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Free 7-day heat-stress outlook for any town in India, with safer outdoor hours. English and Hindi.">
+<meta name="theme-color" content="#b23c17">
+<title>Heat Risk India</title>
+<meta property="og:title" content="Heat Risk India">
+<meta property="og:description" content="Type your town and see which hours are safer for work outside. English and Hindi.">
+<meta property="og:url" content="https://swastik87871-cell.github.io/heat-risk/">
+<link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1 data-t="title">Heat Risk India</h1>
+    <button type="button" id="lang" class="ghost small">हिंदी</button>
+  </div>
+  <p class="sub" data-t="sub"></p>
+</header>
+
+<main>
+  <form id="search" autocomplete="off">
+    <label for="place" data-t="placeLabel">Town or city</label>
+    <div class="row">
+      <input id="place" name="place" required>
+      <button type="submit" data-t="check">Check</button>
+      <button type="button" id="locate" class="ghost" data-t="locate">Use my location</button>
+    </div>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+  <div id="choices" class="choices"></div>
+
+  <section id="result" hidden>
+    <h2 id="where"></h2>
+    <div id="days" class="days"></div>
+    <div id="detail"></div>
+  </section>
+
+  <section class="info">
+    <h2 data-t="legendH"></h2>
+    <dl id="legend"></dl>
+    <h2 data-t="signsH"></h2>
+    <p data-t="signs"></p>
+    <h2 data-t="riskH"></h2>
+    <p data-t="risk"></p>
+  </section>
+</main>
+
+<footer><p data-t="footer"></p></footer>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -2,12 +2,16 @@
 
 **A Python package and command-line tool that gives a 7-day heat-stress outlook for any town in India. It says *which hours* are safer for hard outdoor work, and it counts humidity, not just temperature.**
 
+**[Open the website](https://swastik87871-cell.github.io/heat-risk/)**: type your town, in English or Hindi. Nothing to install.
+
+For developers:
+
 ```bash
 pip install git+https://github.com/swastik87871-cell/heat-risk
 heat-risk Jaipur
 ```
 
-It is for developers, researchers and students who want India-specific heat rules (IMD's heat-wave criteria and colour bands) as tested, dependency-free Python they can call from their own code, apps or alert systems.
+The package is for developers, researchers and students who want India-specific heat rules (IMD's heat-wave criteria and colour bands) as tested, dependency-free Python they can call from their own code, apps or alert systems.
 
 ## What this project shows (for reviewers)
 
@@ -91,7 +95,7 @@ What this shows, honestly:
 - **"IMD-rule day" is not an IMD declaration.** IMD declares a heat wave only when at least 2 stations in a meteorological sub-division meet the criteria on 2 consecutive days. This tool checks the criteria for one grid point on one day.
 - **Coastal rule not implemented.** IMD has a separate threshold for coastal stations (Tmax ≥ 37°C). Hills are approximated as "elevation ≥ 1000 m".
 - **Warm nights are approximate.** IMD's warm-night rule compares the night's minimum with its normal. The tool uses the lowest hourly temperature of the calendar day, which is usually early morning, against a 10-year normal. On the history data it flagged only 3 warm nights in Delhi's 2024 summer, which looks low, and I haven't checked it against IMD's own warm-night reports.
-- **No app or website for non-programmers.** People most at risk won't run a command line. Reaching them needs an app, SMS or WhatsApp layer built on top of this package.
+- **The website needs a phone and some internet.** It keeps the last forecast for offline use, but many people at risk would be reached better by SMS or WhatsApp alerts, which don't exist yet. The Hindi text has not been checked by an outside reader.
 - **Not tested with real users yet.** The next honest step is to show it to 5-10 outdoor workers or their employers and see if they understand and use it.
 
 ## Install (developers)
@@ -126,10 +130,12 @@ git clone https://github.com/swastik87871-cell/heat-risk && cd heat-risk
 pip install -e ".[test]" ruff
 python -m pytest -q                  # all tests
 ruff check .                         # lint (CI runs this too)
+node --test tests/engine.test.js     # the website's rules against the same reference cases
+python -m http.server -d web 8000    # try the website at http://localhost:8000
 python -m scripts.validate           # rebuild VALIDATION.md (uses cached data in data/)
 ```
 
-GitHub Actions runs the lint and tests on every push.
+GitHub Actions runs the lint and tests on every push. When they pass on `main`, it publishes `web/` to GitHub Pages.
 
 ## Project structure
 
@@ -138,6 +144,7 @@ heatrisk/core.py      the rules: heat index, wet-bulb, levels, IMD rules, normal
 heatrisk/sources.py   Open-Meteo (forecast, geocoding, normals) and NASA POWER (history)
 heatrisk/cli.py       command-line app (installed as `heat-risk`)
 tests/                pytest; vectors.json holds labelled reference cases
+web/                  the website: engine.js (the same rules in JavaScript), app.js (page, English + Hindi)
 scripts/validate.py   run the rules over real past summers -> VALIDATION.md
 data/                 cached NASA POWER responses used by the validation
 ```
