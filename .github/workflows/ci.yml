@@ -1,4 +1,4 @@
-# Lint and test on every push and pull request.
+# Lint and test on every push and pull request. On main, then publish web/ to GitHub Pages.
 name: test
 on:
   push:
@@ -17,3 +17,26 @@ jobs:
       - run: pip install pytest ruff
       - run: ruff check .
       - run: python -m pytest -q
+      - run: node --test tests/engine.test.js  # runner image ships Node
+  build:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Browsers keep old files for ~10 min; the commit id stops a new page using old rules.
+      - run: |
+          sed -i -E "s/(engine\.js|app\.js|style\.css)\"/\1?v=${GITHUB_SHA::7}\"/g" web/index.html
+          sed -i "s/heat-risk-dev/heat-risk-${GITHUB_SHA::7}/" web/sw.js
+          grep -q "app.js?v=" web/index.html && grep -q "heat-risk-${GITHUB_SHA::7}" web/sw.js
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: web }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    concurrency: { group: pages, cancel-in-progress: false }
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v5

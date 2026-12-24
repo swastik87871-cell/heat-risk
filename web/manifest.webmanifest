@@ -1,0 +1,10 @@
+{
+  "name": "Heat Risk India",
+  "short_name": "Heat Risk",
+  "description": "7-day heat-stress outlook for any town in India, with safer hours for outdoor work.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fffaf5",
+  "theme_color": "#b23c17",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
