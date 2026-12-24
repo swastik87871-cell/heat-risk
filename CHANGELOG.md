@@ -2,7 +2,8 @@
 
 ## Unreleased
 - The website is back, without the daily all-India table.
-- Website fixes: switching language no longer reloads the forecast, "Use my location" is rounded to about 1 km so shared links don't show a home, and saved normals take far less storage.
+- Website: tap an hour to see its numbers, and a button that shows a real hot week (Delhi, May 2024), because in winter every town is green.
+- Website fixes: a saved forecast whose days have all passed no longer claims to be shown, switching language no longer reloads the forecast, "Use my location" is rounded to about 1 km so shared links don't show a home, and saved normals take far less storage.
 
 ## 1.1.0 (2026-12-15)
 - IMD warm-night rule (Python, web, validation).

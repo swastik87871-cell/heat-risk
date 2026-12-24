@@ -31,7 +31,7 @@ const T = {
     hotNight: " (hot night: the body gets little chance to recover)",
     vsNormal: "Compared with normal for this date", felt: "Feels like (heat index)", upTo: "up to",
     wet: "Wet-bulb temperature", wetNote: "(sweat stops cooling you well as this nears 31°C)",
-    strip: "Each box is one hour (local time), coloured by level. Boxes marked ✕ are too hot for hard outdoor work. Hover or long-press for details.",
+    strip: "Each box is one hour (local time), coloured by level. Boxes marked ✕ are too hot for hard outdoor work. Tap a box for its numbers.",
     workNo: "too hot for hard work",
     yourLoc: "Your location", noGeo: "Location is not available in this browser.", finding: "Finding your location...",
     geoDenied: "Location permission was denied. Type a town name instead.",
@@ -40,6 +40,7 @@ const T = {
     wn: { "Warm night": "Warm night (IMD rule)", "Very warm night": "Very warm night (IMD rule)" },
     wnNote: "the night stays much warmer than normal, so the body cannot recover. Sleep in the coolest room, use a fan or wet cloth, and check on elderly people in the morning.",
     offline: when => `You are offline or the weather service is down. Showing the forecast saved on ${when}.`,
+    example: "See a real hot week: Delhi, May 2024", past: "A real past week, as an example. Type your town to see this week.",
     share: "Share on WhatsApp", copied: "Link copied.",
     shareText: (place, day, level, safe) => `Heat risk for ${place}, ${day}: ${level}. Safer hours for hard outdoor work: ${safe}.`,
   },
@@ -71,7 +72,7 @@ const T = {
     hotNight: " (गर्म रात: शरीर को आराम का मौका कम मिलता है)",
     vsNormal: "इस तारीख के सामान्य तापमान से तुलना", felt: "महसूस होने वाला तापमान (हीट इंडेक्स)", upTo: "",
     wet: "वेट-बल्ब तापमान", wetNote: "(31°C के पास पहुँचने पर पसीना ठीक से ठंडक नहीं देता)",
-    strip: "हर डिब्बा एक घंटा है (स्थानीय समय), रंग स्तर बताता है। ✕ वाले घंटे भारी बाहरी काम के लिए बहुत गर्म हैं। जानकारी के लिए उँगली रखें।",
+    strip: "हर डिब्बा एक घंटा है (स्थानीय समय), रंग स्तर बताता है। ✕ वाले घंटे भारी बाहरी काम के लिए बहुत गर्म हैं। जानकारी के लिए डिब्बे पर टैप करें।",
     workNo: "भारी काम के लिए बहुत गर्म",
     yourLoc: "आपकी लोकेशन", noGeo: "इस ब्राउज़र में लोकेशन उपलब्ध नहीं है।", finding: "आपकी लोकेशन ढूँढ रहे हैं...",
     geoDenied: "लोकेशन की अनुमति नहीं मिली। शहर का नाम लिखें।",
@@ -80,6 +81,7 @@ const T = {
     wn: { "Warm night": "गर्म रात (IMD नियम)", "Very warm night": "बहुत गर्म रात (IMD नियम)" },
     wnNote: "रात सामान्य से काफ़ी गर्म रहेगी, इसलिए शरीर को आराम नहीं मिलेगा। सबसे ठंडे कमरे में सोएँ, पंखा या गीला कपड़ा इस्तेमाल करें, और सुबह बुज़ुर्गों का हाल पूछें।",
     offline: when => `इंटरनेट नहीं है या मौसम सेवा बंद है। ${when} को सेव किया गया अनुमान दिखाया जा रहा है।`,
+    example: "असली गर्मी वाला हफ़्ता देखें: दिल्ली, मई 2024", past: "यह बीता हुआ असली हफ़्ता है, उदाहरण के लिए। इस हफ़्ते के लिए अपना शहर लिखें।",
     share: "WhatsApp पर भेजें", copied: "लिंक कॉपी हो गया।",
     shareText: (place, day, level, safe) => `${place} में ${day} को गर्मी का खतरा: ${level}। भारी बाहरी काम के लिए सुरक्षित घंटे: ${safe}।`,
   },
@@ -160,13 +162,14 @@ async function show(place) {
   status(t().loading);
   let j, offlineNote = "";
   try {
-    j = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}` +
-      "&hourly=temperature_2m,relative_humidity_2m&forecast_days=7&timezone=auto");
-    try { localStorage.setItem("heat-last", JSON.stringify({ place, j, at: Date.now() })); } catch (_) {}
+    j = await getJSON((place.past ? "https://archive-api.open-meteo.com/v1/archive?start_date=2024-05-25&end_date=2024-05-31"
+      : "https://api.open-meteo.com/v1/forecast?forecast_days=7") + 
+      `&latitude=${place.lat}&longitude=${place.lon}&hourly=temperature_2m,relative_humidity_2m&timezone=auto`);
+    if (!place.past) try { localStorage.setItem("heat-last", JSON.stringify({ place, j, at: Date.now() })); } catch (_) {}
   } catch (err) {
     // Offline or the service is down: fall back to the last forecast this phone saved.
     const last = savedForecast();
-    if (!last) throw err;
+    if (!last || place.past) throw err;
     ({ place, j } = last);
     offlineNote = t().offline(new Date(last.at).toLocaleString(t().locale, { dateStyle: "medium", timeStyle: "short" }));
   }
@@ -176,6 +179,7 @@ async function show(place) {
   const raw = [...E.groupByDay(h.time, h.temperature_2m, h.relative_humidity_2m)]
     // skip part-days; in a saved (offline) forecast also skip days already gone
     .filter(([d, v]) => v[0].length >= 20 && (!offlineNote || d >= today));
+  if (!raw.length) return status(t().netErr);
   const build = n => raw.map(([d, v]) => ({ date: d, raw: v, s: E.summarizeDay(...v, n.tmax(d), hilly, n.tmin(d)) }));
   // Show the forecast at once; the 10-year normals can take ~15 s the first time,
   // so they are added in a second pass (IMD departure rule + "vs normal" line).
@@ -183,9 +187,8 @@ async function show(place) {
   lastPlace = place;
   // Put the place in the address so the page can be bookmarked or shared.
   const q = new URLSearchParams({ lat: place.lat, lon: place.lon, name: place.label });
-  history.replaceState(null, "", `?${q}`);
+  history.replaceState(null, "", place.past ? location.pathname : `?${q}`);
   selected = 0;
-  if (!raw.length) { status(offlineNote || t().netErr); return; }
   render();
   status(offlineNote || t().loadingNormals);
   const token = place;  // ignore a slow answer if the person has searched again meanwhile
@@ -194,7 +197,7 @@ async function show(place) {
     if (lastPlace !== token) return;
     lastDays = build(normal);
     render();
-    status(offlineNote);
+    status(offlineNote || (place.past ? t().past : ""));
   } catch (_) {
     if (lastPlace === token) status(offlineNote || t().noNormals);
   }
@@ -234,18 +237,27 @@ function detail() {
       <li><b>${L.felt}:</b> ${L.upTo} ${s.max_felt}°C</li>
       <li><b>${L.wet}:</b> ${L.upTo} ${s.max_wet_bulb}°C ${L.wetNote}</li>
     </ul>
-    <div class="strip" role="img" aria-label="${L.strip}">
+    <div class="strip" role="group" aria-label="${L.strip}">
       ${hours.map((hr, i) => {
         const ok = s.hourly_work_ok[i];
-        return `<div class="cell l${s.hourly_levels[i]}${ok ? "" : " nowork"}" title="${hh(hr)} ${temps[i]}°C, ${rhs[i]}% RH: ${L.levels[s.hourly_levels[i]]}${ok ? "" : `, ${L.workNo}`}">${ok ? "" : "<b>✕</b>"}<span>${hr}</span></div>`;
+        return `<button type="button" class="cell l${s.hourly_levels[i]}${ok ? "" : " nowork"}" title="${hh(hr)} ${temps[i]}°C, ${rhs[i]}% RH: ${L.levels[s.hourly_levels[i]]}${ok ? "" : `, ${L.workNo}`}">${ok ? "" : "<b>✕</b>"}<span>${hr}</span></button>`;
       }).join("")}
     </div>
-    <p class="note">${L.strip}</p>
-    <p><a class="share" id="share" target="_blank" rel="noopener">${L.share}</a></p>`;
+    <p class="note" id="hour" aria-live="polite">${L.strip}</p>
+    ${lastPlace.past ? "" : `<p><a class="share" id="share" target="_blank" rel="noopener">${L.share}</a></p>`}`;
+  if (lastPlace.past) return;  // an old week is not a warning to send to anyone
   const place = lastPlace.label === "__me" ? L.yourLoc : lastPlace.label;
   const text = L.shareText(place, dayName(d.date), L.levels[s.level], windows(s.safer_windows)) + " " + location.href;
   $("#share").href = "https://wa.me/?text=" + encodeURIComponent(text);
 }
+
+$("#detail").addEventListener("click", e => {
+  const c = e.target.closest(".cell");
+  if (c) $("#hour").textContent = c.title;  // phones never show a title by themselves
+});
+
+$("#example").addEventListener("click", () =>
+  show({ label: "Delhi, 25-31 May 2024", lat: 28.65, lon: 77.23, past: true }).catch(err => status(err.message)));
 
 $("#search").addEventListener("submit", async e => {
   e.preventDefault();
