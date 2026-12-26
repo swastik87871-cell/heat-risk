@@ -20,7 +20,7 @@ test = ["pytest>=8"]
 heat-risk = "heatrisk.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/swastik87871-cell/heat-risk"
+Homepage = "https://swastik87871-cell.github.io/heat-risk/"
 Source = "https://github.com/swastik87871-cell/heat-risk"
 
 [tool.setuptools]
