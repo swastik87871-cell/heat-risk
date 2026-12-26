@@ -66,7 +66,7 @@ People affected: tens of millions of outdoor workers in India (construction, agr
 - 35°C Tw was long called the theoretical limit of human survival.
 - Lab experiments at Penn State (Vecellio et al., 2022) found that young, healthy people lost control of their core temperature at about **31°C Tw** in humid heat. So this project treats Tw ≥ 31°C as Extreme (red).
 
-**IMD heat-wave rules** (India Meteorological Department, [definition](https://mausam.imd.gov.in/pdfs/heatcolduser/Definition.pdf)):
+**IMD heat-wave rules** (India Meteorological Department, [definition](https://internal.imd.gov.in/section/nhac/dynamic/Definition.pdf)):
 - It only counts once Tmax ≥ 40°C (plains) or ≥ 30°C (hills).
 - Departure from normal of 4.5-6.4°C is a **heat wave**. More than 6.4°C is a **severe heat wave**.
 - Or by the actual temperature: Tmax ≥ 45°C is a heat wave, ≥ 47°C is severe.

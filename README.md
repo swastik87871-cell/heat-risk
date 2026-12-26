@@ -153,4 +153,4 @@ data/                 cached NASA POWER responses used by the validation
 
 - Forecasts, geocoding and normals: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, free, no key)
 - History: [NASA POWER](https://power.larc.nasa.gov/) (MERRA-2 reanalysis)
-- Heat index: [US National Weather Service](https://www.wpc.ncep.noaa.gov/html/heatindex_equation.shtml). Wet-bulb: Stull (2011), *J. Appl. Meteor. Climatol.* Heat-wave rule: [IMD definition](https://mausam.imd.gov.in/pdfs/heatcolduser/Definition.pdf). Wet-bulb limit: [Vecellio et al. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8799385/)
+- Heat index: [US National Weather Service](https://www.wpc.ncep.noaa.gov/html/heatindex_equation.shtml). Wet-bulb: Stull (2011), *J. Appl. Meteor. Climatol.* Heat-wave rule: [IMD definition](https://internal.imd.gov.in/section/nhac/dynamic/Definition.pdf). Wet-bulb limit: [Vecellio et al. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8799385/)
