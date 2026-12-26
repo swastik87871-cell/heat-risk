@@ -4,7 +4,7 @@ const $ = s => document.querySelector(s);
 // All user-facing text, in English and Hindi. Keys used in index.html via data-t="key".
 const T = {
   en: {
-    title: "Heat Risk India",
+    title: "Heat Risk India", back: "← Swastik's portfolio",
     sub: "A 7-day heat-stress outlook for any town in India, with the hours when outdoor work is safer. It counts humidity, not just temperature.",
     placeLabel: "Town or city", placeholder: "e.g. Nagpur, Banda, Chennai", check: "Check", locate: "Use my location",
     levels: ["Low (green)", "Caution (yellow)", "Danger (orange)", "Extreme (red)"],
@@ -45,7 +45,7 @@ const T = {
     shareText: (place, day, level, safe) => `Heat risk for ${place}, ${day}: ${level}. Safer hours for hard outdoor work: ${safe}.`,
   },
   hi: {
-    title: "हीट रिस्क इंडिया",
+    title: "हीट रिस्क इंडिया", back: "← Swastik का पोर्टफ़ोलियो",
     sub: "भारत के किसी भी शहर या कस्बे के लिए अगले 7 दिन का गर्मी-खतरा अनुमान, और वे घंटे जब बाहर काम करना कम खतरनाक है। इसमें सिर्फ तापमान नहीं, नमी (ह्यूमिडिटी) भी गिनी जाती है।",
     placeLabel: "शहर या कस्बा", placeholder: "जैसे Nagpur, Banda, Chennai", check: "देखें", locate: "मेरी लोकेशन",
     levels: ["सामान्य (हरा)", "सावधान (पीला)", "खतरा (नारंगी)", "अत्यधिक खतरा (लाल)"],
